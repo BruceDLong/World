@@ -7,17 +7,17 @@
 
 {
 /*
-@English = {  // In case you are browsing and cannot tell, this is a work in progress. :)
-    @Engligh Grammar = {
+#English = {  // In case you are browsing and cannot tell, this is a work in progress. :)
+    #Engligh Grammar = {
 
-        @language element = {parse==words, meaning}
+        #language element = {parse==words, meaning}
 
-     //   @parse = {language element | ...}
+     //   #parse = {language element | ...}
 
-        // @language utterance = // negotiator or sentence
-        // @sentence = finite clause
+        // #language utterance = // negotiator or sentence
+        // #sentence = finite clause
 
-        @clause = (
+        #clause = (
             language element = { // oneOf:
                     {(\<parse> = {subject, predicate }), (\<meaning> = {(\<parse>:<subject> = \<parse>:<predicate>)})},
                     {(\<parse> = {adjunct, clause}), (\<meaning> = {})},
@@ -27,19 +27,19 @@
             }*_+[...]
         )
 
-        @subject            = (language element = noun phrase)
-        @subject complement = (language element = noun phrase)
-        @object             = (language element = noun phrase)
-        @object complement  = (language element = noun phrase)
-        @indirect object    = (language element = noun phrase)
+        #subject            = (language element = noun phrase)
+        #subject complement = (language element = noun phrase)
+        #object             = (language element = noun phrase)
+        #object complement  = (language element = noun phrase)
+        #indirect object    = (language element = noun phrase)
 
-        @noun phrase = { // oneOf:
+        #noun phrase = { // oneOf:
                     {(\<parse> = {determiner, selector }), (\<meaning> = {(\<parse>:<subject> = \<parse>:<predicate>)})},
                     {(\<parse> = {possessor chain, selector }), (\<meaning> = {})},// TODO: handle 'all of the', 'many of the', etc. Also, "the X of Y('s)"
 
             }*_+[...]
 
-        @selector = { // oneOf:
+        #selector = { // oneOf:
                     {(\<parse> = {modifier,   selector }), (\<meaning> = {(\<parse>:<subject> = \<parse>:<predicate>)})},
                     {(\<parse> = {quantifier, selector }), (\<meaning> = {})},
                     {(\<parse> = {selector,   selector }), (\<meaning> = {})}

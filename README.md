@@ -2,8 +2,10 @@
 
 This repository is the shared public Proteus world-model knowledge base used
 by both Proteus and Slipstream. The model sources and related assets live in
-`public/`; `public/foundation.pr` defines the shared types, and
+`public/`; `public/KernelKB.pr` supplies the protected bootstrap knowledge, and
 `public/PublicKB.pr` contains the top-level `%W` world model.
+Collection-local prerequisite definitions may still use the `Foundation.pr`
+name, as in `public/Informatics/Foundation.pr`.
 
 ## Checkout layout
 
@@ -31,5 +33,5 @@ The links are intentionally ignored by the consumer repositories. Verify a
 checkout before building with:
 
 ```sh
-test -f Resources/public/foundation.pr
+test -f Resources/public/KernelKB.pr
 ```

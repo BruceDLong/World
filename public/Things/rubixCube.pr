@@ -3,12 +3,12 @@
 // Language: en
 
 {
-@side = {color}
-@colorCube  = {thing, *6+{side| ... }}
-@edgeCube   = edgeCube:{thing, *6+{side| ... }}
-@cornerCube = {thing, *6+{side| ... }}
-@centerCube = {thing, color, *6+{side| {%.color}{pink}{pink}{pink}{pink}{pink} }}
-@rubixState  = {
+#side = {color}
+#colorCube  = {thing, *6+{side| ... }}
+#edgeCube   = edgeCube:{thing, *6+{side| ... }}
+#cornerCube = {thing, *6+{side| ... }}
+#centerCube = {thing, color, *6+{side| {%.color}{pink}{pink}{pink}{pink}{pink} }}
+#rubixState  = {
     *6+{centerCube|
         centerCube:{purple}
         centerCube:{yellow}
@@ -42,7 +42,7 @@
         cornerCube:{thing, *6+{side|{yellow}{red}{blue}{pink}{pink}{pink}}}
     }
 }
-@solvedState =  rubixState:{
+#solvedState =  rubixState:{
         *6+{centerCube|
             centerCube:{thing:{orientation:{xRot:3.14, yRot:0, zRot:0}, location:{xLoc:0, yLoc:-1.1, zLoc:0}},}
             centerCube:{thing:{orientation:{xRot:0, yRot:0, zRot:0}, location:{xLoc:0, yLoc:1.1, zLoc:0}},}
@@ -77,7 +77,7 @@
         }
     }
 
-@rubixCube = {T {thing, rubixState}| ... }
+#rubixCube = {T {thing, rubixState}| ... }
 
 
 }

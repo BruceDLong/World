@@ -2,27 +2,4 @@
 // Proteus: beta
 // Language: en
 
-world:{
-// The @world timeline starts at astronomical year -20,000,000,000.
-// 15,432 million years later is -4,568,000,000, the modeled origin
-// of our solar system.
-&*15432+{million-year| ...}
-galaxy:{
-    solar-system:{
-        star:'Sun'
-        planets
-    }
-}
-...
-
-// Open these files to see what they contain.
-//%INSERT /Informatics/Informatics.pr
-//%INSERT /Languages/Languages.pr
-//%INSERT /Nature/Nature.pr
-//%INSERT /People/People.pr
-//%INSERT /Self/Self.pr
-//%INSERT /Things/Things.pr
-//%INSERT /ThisDevice/ThisDevice.pr
-
-//%INSERT clip://localhost/bruce
-}
+{}
