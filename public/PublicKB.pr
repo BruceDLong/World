@@ -8,5 +8,5 @@
 //    }
 
     galaxy.asTList.begin =
-        %W@[6600 : *100+{million-year| ...}].begin
+        %W@[6600 : *100+{million-year| ...}].cut
 }
