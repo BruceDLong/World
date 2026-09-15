@@ -49,15 +49,11 @@
         &*1000 + { million-year | ... }
     }
 
-    #calendar_view = {
-        ...                          // placeholder for BCE/CE, century, etc.
-    }
+    #star = {T ...}
+    #planet = {T ...}
+    #solar-system = {T star, planets, ...}
+    #galaxy = *(100000000000000+_)+{T solar-system| ...}
 
-    #year_slice = {
-        cosmic-index,
-        calendar-views,
-        contents
-    }
 
 // Open these files to see what they contain.
 %INSERT /Informatics/Informatics.pr

@@ -2,4 +2,11 @@
 // Proteus: beta
 // Language: en
 
-{}
+{
+//    %W@[6600 : *100+{million-year| ...}] = {
+//        T ... { ... galaxy.asTList.begin ... } ...
+//    }
+
+    galaxy.asTList.begin =
+        %W@[6600 : *100+{million-year| ...}].begin
+}
