@@ -16,11 +16,11 @@
         pronunciation=$
     }
 
-    // A proper-name definition constructs its named galaxy when no matching
-    // occurrence is already active in context.  The singleton containers
-    // keep each open-ended galaxy T-list from absorbing a sibling.
-    {Milky-Way}
-    {Andromeda}
+    // Each bare name materializes one distinct galaxy occurrence.  A galaxy's
+    // open T-list remains the value of that S-member; it does not consume the
+    // following sibling in this containing S-context.
+    Milky-Way
+    Andromeda
 
     {Milky-Way.asTList.begin =
         %W@[6600 : *100+{million-year| ...}].cut}
