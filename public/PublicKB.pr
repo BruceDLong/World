@@ -4,9 +4,24 @@
 
 {
 //    %W@[6600 : *100+{million-year| ...}] = {
-//        T ... { ... galaxy.asTList.begin ... } ...
+//        T ... { ... Milky-Way.asTList.begin ... } ...
 //    }
 
-    galaxy.asTList.begin =
-        %W@[6600 : *100+{million-year| ...}].cut
+    #Milky-Way = galaxy:{}^name={
+        spelling="Milky Way",
+        pronunciation=$
+    }
+    #Andromeda = galaxy:{}^name={
+        spelling="Andromeda",
+        pronunciation=$
+    }
+
+    // A proper-name definition constructs its named galaxy when no matching
+    // occurrence is already active in context.  The singleton containers
+    // keep each open-ended galaxy T-list from absorbing a sibling.
+    {Milky-Way}
+    {Andromeda}
+
+    {Milky-Way.asTList.begin =
+        %W@[6600 : *100+{million-year| ...}].cut}
 }

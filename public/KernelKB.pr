@@ -23,6 +23,8 @@
 
     #place        = { ... }
     #period       = {T ...}
+    #spelling     = $
+    #pronunciation = $
     #name         = { spelling, pronunciation }
 
     #person = {T mind, body, motivations }
