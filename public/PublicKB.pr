@@ -15,12 +15,22 @@
         spelling="Andromeda",
         pronunciation=$
     }
+    #Sol-System = solar-system:{}^name={
+        spelling="Sol System",
+        pronunciation=$
+    }
 
     // Each bare name materializes one distinct galaxy occurrence.  A galaxy's
     // open T-list remains the value of that S-member; it does not consume the
     // following sibling in this containing S-context.
     Milky-Way
     Andromeda
+    Sol-System
+
+    // Identify the named occurrence with one member of the Milky Way's open
+    // solar-system population.  The selection does not make that role unique;
+    // other solar systems can occupy other members of the same list.
+    {Sol-System = [<solar-system>] <~ Milky-Way}
 
     {Milky-Way.asTList.begin =
         %W@[6600 : *100+{million-year| ...}].cut}
