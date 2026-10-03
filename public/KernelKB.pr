@@ -3,7 +3,8 @@
 // Language: en
 
 {
-        #reel = *_+_
+    #rat = *_+_  // Rational number; retain the existing numeric model.
+    #reel = rat  // Compatibility spelling for existing models.
 
     // -----------------------------
     // Some low level units

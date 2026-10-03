@@ -9,7 +9,7 @@
     //    * Map color to the properties of the light and to human visual system
 
 /*    #color <en> = {
-        #hue = reel cycle:{start:0, span:360}
+        #hue = rat cycle:{start:0, span:360}
         #saturation = range_0to1
         #brightness = range_0to1
         #red-level    = range_0to1 //:[arg, m M result]
@@ -36,9 +36,9 @@
 */
 
 ////// TEMP COLOR //////////////////////
-#hue = reel
-#saturation = reel
-#brightness = reel
+#hue = rat
+#saturation = rat
+#brightness = rat
 #color <en> = {hue, saturation, brightness}
 #red <en> = color:{hue:0}
 #blue <en> = color:{hue:4}
@@ -49,18 +49,21 @@
 #purple  <en> = color:{hue:160}
 #magenta <en> = color:{hue:300}
 #pink    <en> = color:{hue:345}
+// Achromatic middle gray; hue is immaterial when saturation is zero.
+#gray    <en> = color:{saturation:0, brightness:0.5}
+#grey    <en> = gray
 ////////////////////////////
 
     // TODO: Length-metric, define units, add more basic shapes
-    #xRot = reel
-    #yRot = reel
-    #zRot = reel
-    #xLoc = reel
-    #yLoc = reel
-    #zLoc = reel
-    #length = reel
-    #diameter = reel
-    #gauge = reel
+    #xRot = rat
+    #yRot = rat
+    #zRot = rat
+    #xLoc = rat
+    #yLoc = rat
+    #zLoc = rat
+    #length = rat
+    #diameter = rat
+    #gauge = rat
     #orientation <en> = {xRot, yRot, zRot}
     #location <en> = {xLoc, yLoc, zLoc}
     #thing <en> = {location, orientation}
