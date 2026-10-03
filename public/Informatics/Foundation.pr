@@ -52,6 +52,7 @@
 // Achromatic middle gray; hue is immaterial when saturation is zero.
 #gray    <en> = color:{saturation:0, brightness:0.5}
 #grey    <en> = gray
+#white   <en> = color:{saturation:0, brightness:1}
 ////////////////////////////
 
     // TODO: Length-metric, define units, add more basic shapes

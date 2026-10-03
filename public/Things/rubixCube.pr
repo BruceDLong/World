@@ -1,84 +1,164 @@
-// Things model: This model describes things that do not fit elsewhere.
-// Proteus: beta
-// Language: en
-
+// Face-based Rubix model. Cubies are selected by typed color descriptions.
+// Each time item contains all simultaneous parts. No cubie has an intrinsic index.
+// Cube axes: +X green, -X blue, +Y white, -Y yellow, +Z red, -Z orange.
+// Face-local slots reference the same physical cubies from different frames.
 {
-#side = {color}
-#colorCube  = {thing, *6+{side| ... }}
-#edgeCube   = edgeCube:{thing, *6+{side| ... }}
-#cornerCube = {thing, *6+{side| ... }}
-#centerCube = {thing, color, *6+{side| {%.color}{pink}{pink}{pink}{pink}{pink} }}
-// Unordered group record; positions within each cubie group and its sides matter.
-#rubixState  = {
-    *6+{centerCube|
-        centerCube:{purple}
-        centerCube:{yellow}
-        centerCube:{green}
-        centerCube:{blue}
-        centerCube:{orange}
-        centerCube:{red}
-    },
-    *12+{edgeCube|
-        edgeCube:{thing, *6+{side|{pink}{pink}{pink}{purple}{orange}{pink}}}
-        edgeCube:{thing, *6+{side|{yellow}{pink}{pink}{pink}{orange}{pink}}}
-        edgeCube:{thing, *6+{side|{pink}{pink}{pink}{pink}{orange}{green}}}
-        edgeCube:{thing, *6+{side|{pink}{pink}{blue}{pink}{orange}{pink}}}
-        edgeCube:{thing, *6+{side|{pink}{pink}{pink}{purple}{pink}{green}}}
-        edgeCube:{thing, *6+{side|{pink}{pink}{blue}{purple}{pink}{pink}}}
-        edgeCube:{thing, *6+{side|{yellow}{pink}{pink}{pink}{pink}{green}}}
-        edgeCube:{thing, *6+{side|{yellow}{pink}{blue}{pink}{pink}{pink}}}
-        edgeCube:{thing, *6+{side|{pink}{red}{pink}{purple}{pink}{pink}}}
-        edgeCube:{thing, *6+{side|{pink}{red}{pink}{pink}{pink}{green}}}
-        edgeCube:{thing, *6+{side|{pink}{red}{blue}{pink}{pink}{pink}}}
-        edgeCube:{thing, *6+{side|{yellow}{red}{pink}{pink}{pink}{pink}}}
-    },
-    *8+{cornerCube|
-        cornerCube:{thing, *6+{side|{pink}{pink}{pink}{purple}{orange}{green}}}
-        cornerCube:{thing, *6+{side|{pink}{pink}{blue}{purple}{orange}{pink}}}
-        cornerCube:{thing, *6+{side|{yellow}{pink}{pink}{pink}{orange}{green}}}
-        cornerCube:{thing, *6+{side|{yellow}{pink}{blue}{pink}{orange}{pink}}}
-        cornerCube:{thing, *6+{side|{pink}{red}{pink}{purple}{pink}{green}}}
-        cornerCube:{thing, *6+{side|{pink}{red}{blue}{purple}{pink}{pink}}}
-        cornerCube:{thing, *6+{side|{yellow}{red}{pink}{pink}{pink}{green}}}
-        cornerCube:{thing, *6+{side|{yellow}{red}{blue}{pink}{pink}{pink}}}
+    #front-color = color
+    #top-color = color
+    #side-color = color
+    #face-color = color
+    #base-color = gray
+    #side = {color}
+
+    // Body frame: front is +Z, top is +Y, and the third corner sticker is +X.
+    // Renderable side order: +Y, -Z, +X, -Y, +Z, -X.
+    #center-cube = {
+        thing, front-color, base-color,
+        *6+{side| {%.base-color} {%.base-color} {%.base-color} {%.base-color} {%.front-color} {%.base-color}}
     }
-}
-#solvedState =  rubixState:{
-        *6+{centerCube|
-            centerCube:{thing:{orientation:{xRot:3.14, yRot:0, zRot:0}, location:{xLoc:0, yLoc:-1.1, zLoc:0}},}
-            centerCube:{thing:{orientation:{xRot:0, yRot:0, zRot:0}, location:{xLoc:0, yLoc:1.1, zLoc:0}},}
-            centerCube:{thing:{orientation:{xRot:0, yRot:0, zRot:1.57}, location:{xLoc:-1.1, yLoc:0, zLoc:0}}, }
-            centerCube:{thing:{orientation:{xRot:0, yRot:0, zRot:-1.57}, location:{xLoc:1.1, yLoc:0, zLoc:0}}, }
-            centerCube:{thing:{orientation:{xRot:1.57, yRot:0, zRot:0}, location:{xLoc:0, yLoc:0, zLoc:1.1}}, }
-            centerCube:{thing:{orientation:{xRot:-1.57, yRot:0, zRot:0}, location:{xLoc:0, yLoc:0, zLoc:-1.1}}, }
+    #edge-cube = {
+        thing, front-color, top-color, base-color,
+        *6+{side| {%.top-color} {%.base-color} {%.base-color} {%.base-color} {%.front-color} {%.base-color}}
+    }
+    #corner-cube = {
+        thing, front-color, top-color, side-color, base-color,
+        *6+{side| {%.top-color} {%.base-color} {%.side-color} {%.base-color} {%.front-color} {%.base-color}}
+    }
+    #face-slot = {location, occupant}
+    #face = {thing, face-color, center, edges, corners}
+    #rubix-state = {thing, parts, faces}
+    #rubix-cube = {T rubix-state| ... }
+
+    // One initial arrangement. The general state definition does not fix poses.
+    // Corner color roles choose a proper body frame, never a mirrored rotation.
+    #solved-rubix-state = rubix-state:{
+        parts:{
+            center-cubes:*6+{
+                center-cube:{front-color=red, thing:{location:{xLoc:0, yLoc:0, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:0}}},
+                center-cube:{front-color=orange, thing:{location:{xLoc:0, yLoc:0, zLoc:-1.1}, orientation:{xRot:0, yRot:3.141592653589793, zRot:0}}},
+                center-cube:{front-color=white, thing:{location:{xLoc:0, yLoc:1.1, zLoc:0}, orientation:{xRot:-1.570796326794897, yRot:0, zRot:0}}},
+                center-cube:{front-color=yellow, thing:{location:{xLoc:0, yLoc:-1.1, zLoc:0}, orientation:{xRot:1.570796326794897, yRot:0, zRot:0}}},
+                center-cube:{front-color=blue, thing:{location:{xLoc:-1.1, yLoc:0, zLoc:0}, orientation:{xRot:0, yRot:1.570796326794897, zRot:0}}},
+                center-cube:{front-color=green, thing:{location:{xLoc:1.1, yLoc:0, zLoc:0}, orientation:{xRot:0, yRot:-1.570796326794897, zRot:0}}},
+            },
+            edge-cubes:*12+{
+                edge-cube:{front-color=red, top-color=white, thing:{location:{xLoc:0, yLoc:1.1, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:0}}},
+                edge-cube:{front-color=red, top-color=blue, thing:{location:{xLoc:-1.1, yLoc:0, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:1.570796326794897}}},
+                edge-cube:{front-color=red, top-color=yellow, thing:{location:{xLoc:0, yLoc:-1.1, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:3.141592653589793}}},
+                edge-cube:{front-color=red, top-color=green, thing:{location:{xLoc:1.1, yLoc:0, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:-1.570796326794897}}},
+                edge-cube:{front-color=orange, top-color=white, thing:{location:{xLoc:0, yLoc:1.1, zLoc:-1.1}, orientation:{xRot:0, yRot:3.141592653589793, zRot:0}}},
+                edge-cube:{front-color=orange, top-color=blue, thing:{location:{xLoc:-1.1, yLoc:0, zLoc:-1.1}, orientation:{xRot:0, yRot:3.141592653589793, zRot:1.570796326794897}}},
+                edge-cube:{front-color=orange, top-color=yellow, thing:{location:{xLoc:0, yLoc:-1.1, zLoc:-1.1}, orientation:{xRot:3.141592653589793, yRot:0, zRot:0}}},
+                edge-cube:{front-color=orange, top-color=green, thing:{location:{xLoc:1.1, yLoc:0, zLoc:-1.1}, orientation:{xRot:0, yRot:3.141592653589793, zRot:-1.570796326794897}}},
+                edge-cube:{front-color=white, top-color=blue, thing:{location:{xLoc:-1.1, yLoc:1.1, zLoc:0}, orientation:{xRot:-1.570796326794897, yRot:-1.570796326794897, zRot:0}}},
+                edge-cube:{front-color=white, top-color=green, thing:{location:{xLoc:1.1, yLoc:1.1, zLoc:0}, orientation:{xRot:-1.570796326794897, yRot:1.570796326794897, zRot:0}}},
+                edge-cube:{front-color=yellow, top-color=blue, thing:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:0}, orientation:{xRot:0, yRot:1.570796326794897, zRot:1.570796326794897}}},
+                edge-cube:{front-color=yellow, top-color=green, thing:{location:{xLoc:1.1, yLoc:-1.1, zLoc:0}, orientation:{xRot:0, yRot:-1.570796326794897, zRot:-1.570796326794897}}},
+            },
+            corner-cubes:*8+{
+                corner-cube:{front-color=red, top-color=blue, side-color=white, thing:{location:{xLoc:-1.1, yLoc:1.1, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:1.570796326794897}}},
+                corner-cube:{front-color=red, top-color=white, side-color=green, thing:{location:{xLoc:1.1, yLoc:1.1, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:0}}},
+                corner-cube:{front-color=red, top-color=yellow, side-color=blue, thing:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:3.141592653589793}}},
+                corner-cube:{front-color=red, top-color=green, side-color=yellow, thing:{location:{xLoc:1.1, yLoc:-1.1, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:-1.570796326794897}}},
+                corner-cube:{front-color=orange, top-color=white, side-color=blue, thing:{location:{xLoc:-1.1, yLoc:1.1, zLoc:-1.1}, orientation:{xRot:0, yRot:3.141592653589793, zRot:0}}},
+                corner-cube:{front-color=orange, top-color=green, side-color=white, thing:{location:{xLoc:1.1, yLoc:1.1, zLoc:-1.1}, orientation:{xRot:0, yRot:3.141592653589793, zRot:-1.570796326794897}}},
+                corner-cube:{front-color=orange, top-color=blue, side-color=yellow, thing:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:-1.1}, orientation:{xRot:0, yRot:3.141592653589793, zRot:1.570796326794897}}},
+                corner-cube:{front-color=orange, top-color=yellow, side-color=green, thing:{location:{xLoc:1.1, yLoc:-1.1, zLoc:-1.1}, orientation:{xRot:3.141592653589793, yRot:0, zRot:0}}},
+            },
         },
-        *12+{edgeCube|
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0.0}, location:{xLoc:0, yLoc:-1.1, zLoc:1.1}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:0, yLoc:1.1, zLoc:1.1}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:-1.1, yLoc:0, zLoc:1.1}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:1.1, yLoc:0, zLoc:1.1}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:-1.1, yLoc:-1.1, zLoc:0}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:1.1, yLoc:-1.1, zLoc:0}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:-1.1, yLoc:1.1, zLoc:0}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:1.1, yLoc:1.1, zLoc:0}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:0, yLoc:-1.1, zLoc:-1.1}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:-1.1, yLoc:0, zLoc:-1.1}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:1.1, yLoc:0, zLoc:-1.1}},}
-            edgeCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:0, yLoc:1.1, zLoc:-1.1}},}
-        },
-        *8+{cornerCube|
-            cornerCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:-1.1, yLoc:-1.1, zLoc:1.1}},}
-            cornerCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:1.1, yLoc:-1.1, zLoc:1.1}},}
-            cornerCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:-1.1, yLoc:1.1, zLoc:1.1}},}
-            cornerCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:1.1, yLoc:1.1, zLoc:1.1}},}
-            cornerCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:-1.1, yLoc:-1.1, zLoc:-1.1}},}
-            cornerCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:1.1, yLoc:-1.1, zLoc:-1.1}},}
-            cornerCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:-1.1, yLoc:1.1, zLoc:-1.1}},}
-            cornerCube:{thing:{orientation:{xRot:0, yRot:0.0, zRot:0}, location:{xLoc:1.1, yLoc:1.1, zLoc:-1.1}},}
+        // These are views of the parts, not additional renderable cubies.
+        // A slot location is measured in its parent face's frame (z = 0).
+        faces:*6+{
+            face:{face-color=red, thing:{location:{xLoc:0, yLoc:0, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:0}},
+                center=face-slot:{location:{xLoc:0, yLoc:0, zLoc:0}, occupant=%.parts.center-cubes~center-cube:{front-color=red}},
+                edges:{
+                    n=face-slot:{location:{xLoc:0, yLoc:1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=red, top-color=white}},
+                    e=face-slot:{location:{xLoc:1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=red, top-color=green}},
+                    s=face-slot:{location:{xLoc:0, yLoc:-1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=red, top-color=yellow}},
+                    w=face-slot:{location:{xLoc:-1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=red, top-color=blue}},
+                },
+                corners:{
+                    ne=face-slot:{location:{xLoc:1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=white, side-color=green}},
+                    se=face-slot:{location:{xLoc:1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=green, side-color=yellow}},
+                    sw=face-slot:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=yellow, side-color=blue}},
+                    nw=face-slot:{location:{xLoc:-1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=blue, side-color=white}},
+                },
+            },
+            face:{face-color=orange, thing:{location:{xLoc:0, yLoc:0, zLoc:-1.1}, orientation:{xRot:0, yRot:3.141592653589793, zRot:0}},
+                center=face-slot:{location:{xLoc:0, yLoc:0, zLoc:0}, occupant=%.parts.center-cubes~center-cube:{front-color=orange}},
+                edges:{
+                    n=face-slot:{location:{xLoc:0, yLoc:1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=orange, top-color=white}},
+                    e=face-slot:{location:{xLoc:1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=orange, top-color=blue}},
+                    s=face-slot:{location:{xLoc:0, yLoc:-1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=orange, top-color=yellow}},
+                    w=face-slot:{location:{xLoc:-1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=orange, top-color=green}},
+                },
+                corners:{
+                    ne=face-slot:{location:{xLoc:1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=white, side-color=blue}},
+                    se=face-slot:{location:{xLoc:1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=blue, side-color=yellow}},
+                    sw=face-slot:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=yellow, side-color=green}},
+                    nw=face-slot:{location:{xLoc:-1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=green, side-color=white}},
+                },
+            },
+            face:{face-color=white, thing:{location:{xLoc:0, yLoc:1.1, zLoc:0}, orientation:{xRot:-1.570796326794897, yRot:0, zRot:0}},
+                center=face-slot:{location:{xLoc:0, yLoc:0, zLoc:0}, occupant=%.parts.center-cubes~center-cube:{front-color=white}},
+                edges:{
+                    n=face-slot:{location:{xLoc:0, yLoc:1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=orange, top-color=white}},
+                    e=face-slot:{location:{xLoc:1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=white, top-color=green}},
+                    s=face-slot:{location:{xLoc:0, yLoc:-1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=red, top-color=white}},
+                    w=face-slot:{location:{xLoc:-1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=white, top-color=blue}},
+                },
+                corners:{
+                    ne=face-slot:{location:{xLoc:1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=green, side-color=white}},
+                    se=face-slot:{location:{xLoc:1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=white, side-color=green}},
+                    sw=face-slot:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=blue, side-color=white}},
+                    nw=face-slot:{location:{xLoc:-1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=white, side-color=blue}},
+                },
+            },
+            face:{face-color=yellow, thing:{location:{xLoc:0, yLoc:-1.1, zLoc:0}, orientation:{xRot:1.570796326794897, yRot:0, zRot:0}},
+                center=face-slot:{location:{xLoc:0, yLoc:0, zLoc:0}, occupant=%.parts.center-cubes~center-cube:{front-color=yellow}},
+                edges:{
+                    n=face-slot:{location:{xLoc:0, yLoc:1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=red, top-color=yellow}},
+                    e=face-slot:{location:{xLoc:1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=yellow, top-color=green}},
+                    s=face-slot:{location:{xLoc:0, yLoc:-1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=orange, top-color=yellow}},
+                    w=face-slot:{location:{xLoc:-1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=yellow, top-color=blue}},
+                },
+                corners:{
+                    ne=face-slot:{location:{xLoc:1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=green, side-color=yellow}},
+                    se=face-slot:{location:{xLoc:1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=yellow, side-color=green}},
+                    sw=face-slot:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=blue, side-color=yellow}},
+                    nw=face-slot:{location:{xLoc:-1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=yellow, side-color=blue}},
+                },
+            },
+            face:{face-color=blue, thing:{location:{xLoc:-1.1, yLoc:0, zLoc:0}, orientation:{xRot:0, yRot:1.570796326794897, zRot:0}},
+                center=face-slot:{location:{xLoc:0, yLoc:0, zLoc:0}, occupant=%.parts.center-cubes~center-cube:{front-color=blue}},
+                edges:{
+                    n=face-slot:{location:{xLoc:0, yLoc:1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=white, top-color=blue}},
+                    e=face-slot:{location:{xLoc:1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=red, top-color=blue}},
+                    s=face-slot:{location:{xLoc:0, yLoc:-1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=yellow, top-color=blue}},
+                    w=face-slot:{location:{xLoc:-1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=orange, top-color=blue}},
+                },
+                corners:{
+                    ne=face-slot:{location:{xLoc:1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=blue, side-color=white}},
+                    se=face-slot:{location:{xLoc:1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=yellow, side-color=blue}},
+                    sw=face-slot:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=blue, side-color=yellow}},
+                    nw=face-slot:{location:{xLoc:-1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=white, side-color=blue}},
+                },
+            },
+            face:{face-color=green, thing:{location:{xLoc:1.1, yLoc:0, zLoc:0}, orientation:{xRot:0, yRot:-1.570796326794897, zRot:0}},
+                center=face-slot:{location:{xLoc:0, yLoc:0, zLoc:0}, occupant=%.parts.center-cubes~center-cube:{front-color=green}},
+                edges:{
+                    n=face-slot:{location:{xLoc:0, yLoc:1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=white, top-color=green}},
+                    e=face-slot:{location:{xLoc:1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=orange, top-color=green}},
+                    s=face-slot:{location:{xLoc:0, yLoc:-1.1, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=yellow, top-color=green}},
+                    w=face-slot:{location:{xLoc:-1.1, yLoc:0, zLoc:0}, occupant=%.parts.edge-cubes~edge-cube:{front-color=red, top-color=green}},
+                },
+                corners:{
+                    ne=face-slot:{location:{xLoc:1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=green, side-color=white}},
+                    se=face-slot:{location:{xLoc:1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=orange, top-color=yellow, side-color=green}},
+                    sw=face-slot:{location:{xLoc:-1.1, yLoc:-1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=green, side-color=yellow}},
+                    nw=face-slot:{location:{xLoc:-1.1, yLoc:1.1, zLoc:0}, occupant=%.parts.corner-cubes~corner-cube:{front-color=red, top-color=white, side-color=green}},
+                },
+            },
         }
     }
-
-#rubixCube = {T {thing, rubixState}| ... }
-
-
 }
