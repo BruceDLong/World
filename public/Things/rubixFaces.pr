@@ -1,0 +1,209 @@
+// Face/slot model, staged separately from rubixCube.pr during migration.
+// A cube owns immutable cubies and a history of placements. Faces share slots;
+// rendering must enumerate slots once, not render the face references again.
+// Coordinates are in cubelet spacings. Colors follow the supplied face draft:
+// +X green, -X blue, +Y white, -Y yellow, +Z red, -Z orange.
+// Status: parser and independent geometry checks pass. Nested graph reads,
+// executable face-turn verbs, and the renderer migration remain unfinished.
+// This file is deliberately not inserted by Things.pr yet.
+// Arbitrary supplied states still need occupancy/bijection validation; the
+// planned face-turn permutations preserve those constraints from solved input.
+{
+    #cube-plastic = color:{hue:0, saturation:0, brightness:0.2}
+    #cube-white = color:{hue:0, saturation:0, brightness:1}
+    #cube-sticker = {color}
+    #cubie-id = _
+
+    // Direction codes: 1=+X, 2=-X, 3=+Y, 4=-Y, 5=+Z, 6=-Z.
+    // An orientation lists the LOCAL direction facing each of those six
+    // CUBE directions. Thus a global quarter-turn permutes list positions;
+    // no Euler addition, trigonometry, or floating-point accumulation is used.
+    // These are precisely the 24 proper rotations: reflections are excluded.
+    #cube-axis-orientation = *_+[
+        {1 2 3 4 5 6}
+        {1 2 4 3 6 5}
+        {1 2 5 6 4 3}
+        {1 2 6 5 3 4}
+        {2 1 3 4 6 5}
+        {2 1 4 3 5 6}
+        {2 1 5 6 3 4}
+        {2 1 6 5 4 3}
+        {3 4 1 2 6 5}
+        {3 4 2 1 5 6}
+        {3 4 5 6 1 2}
+        {3 4 6 5 2 1}
+        {4 3 1 2 5 6}
+        {4 3 2 1 6 5}
+        {4 3 5 6 2 1}
+        {4 3 6 5 1 2}
+        {5 6 1 2 3 4}
+        {5 6 2 1 4 3}
+        {5 6 3 4 2 1}
+        {5 6 4 3 1 2}
+        {6 5 1 2 4 3}
+        {6 5 2 1 3 4}
+        {6 5 3 4 1 2}
+        {6 5 4 3 2 1}
+    ]
+    #cube-identity-orientation = cube-axis-orientation:{1 2 3 4 5 6}
+    // Sticker order is the same six LOCAL signed directions as above.
+    // ID is scoped by the owning cube; two different cubes are not identified.
+    #cubie = {cubie-id, *6+{cube-sticker| ...}}
+    #occupant = cubie
+    #cube-slot = {location, occupant, cube-axis-orientation}
+    #center-slot = cube-slot
+    #edge-slots = *4+{cube-slot| ...}
+    #corner-slots = *4+{cube-slot| ...}
+    #cube-face = {color, cube-axis-orientation, center-slot, edge-slots, corner-slots}
+
+    // Spatial state: these locations and face-to-slot relationships are fixed.
+    // Edge rings are N,E,S,W; corner rings are NE,SE,SW,NW, as seen from outside.
+    // Color names identify faces by their centers, not the changing stickers.
+    #rubix-state = {
+        slots:*26+{cube-slot|
+            {location:{xLoc:-1, yLoc:0, zLoc:0},} // 1 blue
+            {location:{xLoc:0, yLoc:-1, zLoc:0},} // 2 yellow
+            {location:{xLoc:0, yLoc:0, zLoc:-1},} // 3 orange
+            {location:{xLoc:0, yLoc:0, zLoc:1},} // 4 red
+            {location:{xLoc:0, yLoc:1, zLoc:0},} // 5 white
+            {location:{xLoc:1, yLoc:0, zLoc:0},} // 6 green
+            {location:{xLoc:-1, yLoc:-1, zLoc:0},} // 7 yellow-blue
+            {location:{xLoc:-1, yLoc:0, zLoc:-1},} // 8 orange-blue
+            {location:{xLoc:-1, yLoc:0, zLoc:1},} // 9 red-blue
+            {location:{xLoc:-1, yLoc:1, zLoc:0},} // 10 white-blue
+            {location:{xLoc:0, yLoc:-1, zLoc:-1},} // 11 orange-yellow
+            {location:{xLoc:0, yLoc:-1, zLoc:1},} // 12 red-yellow
+            {location:{xLoc:0, yLoc:1, zLoc:-1},} // 13 orange-white
+            {location:{xLoc:0, yLoc:1, zLoc:1},} // 14 red-white
+            {location:{xLoc:1, yLoc:-1, zLoc:0},} // 15 yellow-green
+            {location:{xLoc:1, yLoc:0, zLoc:-1},} // 16 orange-green
+            {location:{xLoc:1, yLoc:0, zLoc:1},} // 17 red-green
+            {location:{xLoc:1, yLoc:1, zLoc:0},} // 18 white-green
+            {location:{xLoc:-1, yLoc:-1, zLoc:-1},} // 19 orange-yellow-blue
+            {location:{xLoc:-1, yLoc:-1, zLoc:1},} // 20 red-yellow-blue
+            {location:{xLoc:-1, yLoc:1, zLoc:-1},} // 21 orange-white-blue
+            {location:{xLoc:-1, yLoc:1, zLoc:1},} // 22 red-white-blue
+            {location:{xLoc:1, yLoc:-1, zLoc:-1},} // 23 orange-yellow-green
+            {location:{xLoc:1, yLoc:-1, zLoc:1},} // 24 red-yellow-green
+            {location:{xLoc:1, yLoc:1, zLoc:-1},} // 25 orange-white-green
+            {location:{xLoc:1, yLoc:1, zLoc:1},} // 26 red-white-green
+        },
+        faces:*6+{cube-face|
+            { // red; these are references to the canonical slots above.
+                color=red,
+                cube-axis-orientation:{1 2 3 4 5 6},
+                center-slot=%.slots@[4],
+                edge-slots:{%.slots@[14] %.slots@[17] %.slots@[12] %.slots@[9]},
+                corner-slots:{%.slots@[26] %.slots@[24] %.slots@[20] %.slots@[22]}
+            }
+            { // orange; these are references to the canonical slots above.
+                color=orange,
+                cube-axis-orientation:{2 1 3 4 6 5},
+                center-slot=%.slots@[3],
+                edge-slots:{%.slots@[13] %.slots@[8] %.slots@[11] %.slots@[16]},
+                corner-slots:{%.slots@[21] %.slots@[19] %.slots@[23] %.slots@[25]}
+            }
+            { // white; these are references to the canonical slots above.
+                color=cube-white,
+                cube-axis-orientation:{1 2 5 6 4 3},
+                center-slot=%.slots@[5],
+                edge-slots:{%.slots@[13] %.slots@[18] %.slots@[14] %.slots@[10]},
+                corner-slots:{%.slots@[25] %.slots@[26] %.slots@[22] %.slots@[21]}
+            }
+            { // yellow; these are references to the canonical slots above.
+                color=yellow,
+                cube-axis-orientation:{1 2 6 5 3 4},
+                center-slot=%.slots@[2],
+                edge-slots:{%.slots@[12] %.slots@[15] %.slots@[11] %.slots@[7]},
+                corner-slots:{%.slots@[24] %.slots@[23] %.slots@[19] %.slots@[20]}
+            }
+            { // blue; these are references to the canonical slots above.
+                color=blue,
+                cube-axis-orientation:{6 5 3 4 1 2},
+                center-slot=%.slots@[1],
+                edge-slots:{%.slots@[10] %.slots@[9] %.slots@[7] %.slots@[8]},
+                corner-slots:{%.slots@[22] %.slots@[20] %.slots@[19] %.slots@[21]}
+            }
+            { // green; these are references to the canonical slots above.
+                color=green,
+                cube-axis-orientation:{5 6 3 4 2 1},
+                center-slot=%.slots@[6],
+                edge-slots:{%.slots@[18] %.slots@[16] %.slots@[15] %.slots@[17]},
+                corner-slots:{%.slots@[25] %.slots@[23] %.slots@[24] %.slots@[26]}
+            }
+        }
+    }
+
+    // The inventory is outside time: sticker facts and physical cubie IDs
+    // belong to the cube, not to a transient face or a slot in one state.
+    #rubix-cube = {
+        cubies:*26+{cubie|
+            {cubie-id:1, *6+{cube-sticker|{cube-plastic}{blue}{cube-plastic}{cube-plastic}{cube-plastic}{cube-plastic}}} // blue
+            {cubie-id:2, *6+{cube-sticker|{cube-plastic}{cube-plastic}{cube-plastic}{yellow}{cube-plastic}{cube-plastic}}} // yellow
+            {cubie-id:3, *6+{cube-sticker|{cube-plastic}{cube-plastic}{cube-plastic}{cube-plastic}{cube-plastic}{orange}}} // orange
+            {cubie-id:4, *6+{cube-sticker|{cube-plastic}{cube-plastic}{cube-plastic}{cube-plastic}{red}{cube-plastic}}} // red
+            {cubie-id:5, *6+{cube-sticker|{cube-plastic}{cube-plastic}{cube-white}{cube-plastic}{cube-plastic}{cube-plastic}}} // white
+            {cubie-id:6, *6+{cube-sticker|{green}{cube-plastic}{cube-plastic}{cube-plastic}{cube-plastic}{cube-plastic}}} // green
+            {cubie-id:7, *6+{cube-sticker|{cube-plastic}{blue}{cube-plastic}{yellow}{cube-plastic}{cube-plastic}}} // yellow-blue
+            {cubie-id:8, *6+{cube-sticker|{cube-plastic}{blue}{cube-plastic}{cube-plastic}{cube-plastic}{orange}}} // orange-blue
+            {cubie-id:9, *6+{cube-sticker|{cube-plastic}{blue}{cube-plastic}{cube-plastic}{red}{cube-plastic}}} // red-blue
+            {cubie-id:10, *6+{cube-sticker|{cube-plastic}{blue}{cube-white}{cube-plastic}{cube-plastic}{cube-plastic}}} // white-blue
+            {cubie-id:11, *6+{cube-sticker|{cube-plastic}{cube-plastic}{cube-plastic}{yellow}{cube-plastic}{orange}}} // orange-yellow
+            {cubie-id:12, *6+{cube-sticker|{cube-plastic}{cube-plastic}{cube-plastic}{yellow}{red}{cube-plastic}}} // red-yellow
+            {cubie-id:13, *6+{cube-sticker|{cube-plastic}{cube-plastic}{cube-white}{cube-plastic}{cube-plastic}{orange}}} // orange-white
+            {cubie-id:14, *6+{cube-sticker|{cube-plastic}{cube-plastic}{cube-white}{cube-plastic}{red}{cube-plastic}}} // red-white
+            {cubie-id:15, *6+{cube-sticker|{green}{cube-plastic}{cube-plastic}{yellow}{cube-plastic}{cube-plastic}}} // yellow-green
+            {cubie-id:16, *6+{cube-sticker|{green}{cube-plastic}{cube-plastic}{cube-plastic}{cube-plastic}{orange}}} // orange-green
+            {cubie-id:17, *6+{cube-sticker|{green}{cube-plastic}{cube-plastic}{cube-plastic}{red}{cube-plastic}}} // red-green
+            {cubie-id:18, *6+{cube-sticker|{green}{cube-plastic}{cube-white}{cube-plastic}{cube-plastic}{cube-plastic}}} // white-green
+            {cubie-id:19, *6+{cube-sticker|{cube-plastic}{blue}{cube-plastic}{yellow}{cube-plastic}{orange}}} // orange-yellow-blue
+            {cubie-id:20, *6+{cube-sticker|{cube-plastic}{blue}{cube-plastic}{yellow}{red}{cube-plastic}}} // red-yellow-blue
+            {cubie-id:21, *6+{cube-sticker|{cube-plastic}{blue}{cube-white}{cube-plastic}{cube-plastic}{orange}}} // orange-white-blue
+            {cubie-id:22, *6+{cube-sticker|{cube-plastic}{blue}{cube-white}{cube-plastic}{red}{cube-plastic}}} // red-white-blue
+            {cubie-id:23, *6+{cube-sticker|{green}{cube-plastic}{cube-plastic}{yellow}{cube-plastic}{orange}}} // orange-yellow-green
+            {cubie-id:24, *6+{cube-sticker|{green}{cube-plastic}{cube-plastic}{yellow}{red}{cube-plastic}}} // red-yellow-green
+            {cubie-id:25, *6+{cube-sticker|{green}{cube-plastic}{cube-white}{cube-plastic}{cube-plastic}{orange}}} // orange-white-green
+            {cubie-id:26, *6+{cube-sticker|{green}{cube-plastic}{cube-white}{cube-plastic}{red}{cube-plastic}}} // red-white-green
+        },
+        history:{T rubix-state| ...}
+    }
+
+    // A solved initial condition, not an invariant imposed on every state.
+    // Each occupant is a reference to this cube's inventory. Later turns move
+    // that reference and its orientation; they do not rebuild sticker values.
+    #solved-rubix-cube = rubix-cube:{
+        history:{T rubix-state|
+            {
+                slots:*26+{cube-slot:{cube-identity-orientation,}|
+                    {occupant=%.cubies@[1],} // blue
+                    {occupant=%.cubies@[2],} // yellow
+                    {occupant=%.cubies@[3],} // orange
+                    {occupant=%.cubies@[4],} // red
+                    {occupant=%.cubies@[5],} // white
+                    {occupant=%.cubies@[6],} // green
+                    {occupant=%.cubies@[7],} // yellow-blue
+                    {occupant=%.cubies@[8],} // orange-blue
+                    {occupant=%.cubies@[9],} // red-blue
+                    {occupant=%.cubies@[10],} // white-blue
+                    {occupant=%.cubies@[11],} // orange-yellow
+                    {occupant=%.cubies@[12],} // red-yellow
+                    {occupant=%.cubies@[13],} // orange-white
+                    {occupant=%.cubies@[14],} // red-white
+                    {occupant=%.cubies@[15],} // yellow-green
+                    {occupant=%.cubies@[16],} // orange-green
+                    {occupant=%.cubies@[17],} // red-green
+                    {occupant=%.cubies@[18],} // white-green
+                    {occupant=%.cubies@[19],} // orange-yellow-blue
+                    {occupant=%.cubies@[20],} // red-yellow-blue
+                    {occupant=%.cubies@[21],} // orange-white-blue
+                    {occupant=%.cubies@[22],} // red-white-blue
+                    {occupant=%.cubies@[23],} // orange-yellow-green
+                    {occupant=%.cubies@[24],} // red-yellow-green
+                    {occupant=%.cubies@[25],} // orange-white-green
+                    {occupant=%.cubies@[26],} // red-white-green
+                },
+            }
+            ...
+        }
+    }
+}
