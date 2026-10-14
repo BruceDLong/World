@@ -5,6 +5,7 @@
 {
 %INSERT /rubixCube.pr
 %INSERT /rubixTurns.pr
+%INSERT /rubixVerbs.pr
     #top-tube <en> = tube
     #head-tube <en> = tube
     #bike-fork <en> = tube
