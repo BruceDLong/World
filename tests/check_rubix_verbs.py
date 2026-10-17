@@ -87,7 +87,7 @@ def verify(root, output):
                 assert max(abs(a-b) for a,b in zip(transform(axis,angles),expected_axis))<1e-8,(label,n,slot,'orientation')
     assert len(poses)==3
     print(f'12 verbs; {steps} evaluated turns; inverse/four-turn identities; mixed-face sequences; 78 projected cubies and 468 drawing surfaces verified.')
-    print('Immutable source states and definitions; stable cursor storage; one request retained; bounded work per step.')
+    print('Source recipes and definitions preserved; direct cached occurrences; backward/forward hits and cleared-prefix replay verified.')
     print('Mixed sequence frame ranges:', {k:v[1:] for k,v in work.items() if k.startswith('mixed')})
 
 
