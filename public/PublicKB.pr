@@ -1,46 +1,20 @@
-// World model: named galaxy histories with populations inside their states.
-// Each named body occurs once in the populated hierarchy. Traversal selects
-// those occurrences rather than introducing another body from its definition.
+// World model: named individuals and their simultaneous populations.
+// ^name associates names; ~ resolves individuals. # defines general models elsewhere.
 {
     %INSERT /Nature/Space/Sol.pr
 
-    #Milky-Way = galaxy:{T
+    galaxy:{T
         galaxy-state:{
-            solar-systems:{solar-system| Sol-System ...}
+            solar-systems:{solar-system| ~Sol-System ...}
         }
         ...
-    }
-    #Andromeda = galaxy:{T ...}
+    }^name=Milky-Way
+    galaxy:{T ...}^name=Andromeda
 
-    // An explicit owner gives the assertions a lexical subject. Each use
-    // of this model introduces its own population; this file applies it once.
-    #known-galaxies = {
-        // Many galaxies coexist. Each contained galaxy has its own T-history;
-        // these population members are not successive states of one galaxy.
-        galaxies:{galaxy| Milky-Way Andromeda ...}
+    // Many galaxies coexist. Each reference selects an already named galaxy
+    // with its own history; these are not successive states of one galaxy.
+    galaxies:{galaxy| ~Milky-Way ~Andromeda ...}
 
-        // Name associations constrain the introduced occurrences. Keeping these
-        // assertions outside the body definitions leaves each definition
-        // describing its body history, rather than a name-path result.
-        {%self.galaxies.Milky-Way^name={spelling="Milky Way", pronunciation=$}}
-        {%self.galaxies.Andromeda^name={spelling="Andromeda", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System^name={spelling="Sol System", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].stars.Sun^name={spelling="Sun", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].planets.Mercury^name={spelling="Mercury", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].planets.Venus^name={spelling="Venus", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].planets.Earth^name={spelling="Earth", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].planets.Mars^name={spelling="Mars", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].planets.Jupiter^name={spelling="Jupiter", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].planets.Saturn^name={spelling="Saturn", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].planets.Uranus^name={spelling="Uranus", pronunciation=$}}
-        {%self.galaxies.Milky-Way@[1].solar-systems.Sol-System@[1].planets.Neptune^name={spelling="Neptune", pronunciation=$}}
-
-        // Preserve the existing broad Milky Way start constraint, selecting the
-        // introduced occurrence in the population rather than another instance.
-        {%self.galaxies.Milky-Way.asTList.begin =
-            %W@[6600 : *100+{million-year| ...}].cut}
-    }
-
-    known-galaxies
-
+    // Preserve the existing broad start constraint on the named individual.
+    ~Milky-Way.asTList.begin = %W@[6600 : *100+{million-year| ...}].cut
 }

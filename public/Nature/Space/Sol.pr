@@ -1,37 +1,35 @@
-// Named members of Sol System. These definitions describe bodies; their
-// occurrences are introduced once in Sol-System's population below.
+// Individuals are introduced through ^name; # is reserved for general models.
+// Use ~Sun, ~Earth, etc. to resolve these same bodies rather than apply templates.
 // Planet inventory: https://science.nasa.gov/solar-system/planets/
 {
-    #Sun = star:{T ...}
-    #Mercury = planet:{T ...}
-    #Venus = planet:{T ...}
+    star:{T ...}^name=Sun
+    planet:{T ...}^name=Mercury
+    planet:{T ...}^name=Venus
 
     // A tiny local history in one chosen reference frame. The two supplied
     // orientations differ by one radian about local Z. No elapsed time,
     // formation date, orbit or rotation rate is asserted. Locations and
-    // later history remain unknown. Successive states belong to this one
-    // Earth occurrence; they do not instantiate two planets.
-    #Earth = planet:{T
+    // later history remain unknown. Both states belong to the named Earth.
+    planet:{T
         planet-state:{thing:{orientation:{xRot:0, yRot:0, zRot:0}}}
         planet-state:{thing:{orientation:{xRot:0, yRot:0, zRot:1}}}
         ...
-    }
+    }^name=Earth
 
-    #Mars = planet:{T ...}
-    #Jupiter = planet:{T ...}
-    #Saturn = planet:{T ...}
-    #Uranus = planet:{T ...}
-    #Neptune = planet:{T ...}
+    planet:{T ...}^name=Mars
+    planet:{T ...}^name=Jupiter
+    planet:{T ...}^name=Saturn
+    planet:{T ...}^name=Uranus
+    planet:{T ...}^name=Neptune
 
-    // The population is simultaneous in this solar-system state. Its source
-    // order does not describe successive solar-system states or orbital data.
+    // These population entries reference the individuals introduced above.
     // Only this supplied state fixes the inventory to one star/eight planets;
     // other states and formation chronology are not supplied here.
-    #Sol-System = solar-system:{T
+    solar-system:{T
         solar-system-state:{
-            stars:*1+{star| Sun},
-            planets:*8+{planet| Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune}
+            stars:*1+{star| ~Sun},
+            planets:*8+{planet| ~Mercury ~Venus ~Earth ~Mars ~Jupiter ~Saturn ~Uranus ~Neptune}
         }
         ...
-    }
+    }^name=Sol-System
 }

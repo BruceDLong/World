@@ -1,11 +1,5 @@
-// Isolated context for the actual astronomy definitions. The symbolic World
-// bootstrap is tested separately; this context does not replace that model.
+// Actual named astronomy data, isolated from the symbolic World bootstrap.
 {
-    #rat = *_+_
-    #spelling = $
-    #pronunciation = $
-    #name = {spelling, pronunciation}
-    %INSERT file:///public/Informatics/Foundation.pr
-    %INSERT file:///public/Nature/Space/Space.pr
+    %INSERT file:///astronomy-types-context.pr
     %INSERT file:///public/Nature/Space/Sol.pr
 }

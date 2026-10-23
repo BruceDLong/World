@@ -39,6 +39,21 @@ def definition(text, name):
     return text[match.end():text.index('{', match.end())].strip(), braced(text, match.end())
 
 
+def individuals(text):
+    """Read this fixture's explicit body-history/name associations, not meaning."""
+    result = {}
+    for match in re.finditer(r'(?<![\w-])(star|planet|solar-system|galaxy):\s*(?=\{T)', text):
+        body = braced(text, match.end())
+        following = text[match.end():]
+        first = following.index('{')
+        suffix = following[first+len(body):]
+        name = re.match(r'\s*\^name\s*=\s*([\w-]+)\b', suffix)
+        assert name, 'Missing individual name for ' + match.group(1)
+        assert name[1] not in result, 'Duplicate individual: ' + name[1]
+        result[name[1]] = (match.group(1), body)
+    return result
+
+
 def compact(text):
     return re.sub(r'\s+', '', text)
 
@@ -58,32 +73,31 @@ def check_model(root):
     assert 'solar-systems:{solar-system|...}' in compact(definition(space, 'galaxy-state')[1])
     system_state = compact(definition(space, 'solar-system-state')[1])
     assert 'stars:{star|...}' in system_state and 'planets:{planet|...}' in system_state
-    assert definition(sol, 'Sun')[0] == 'star:'
+    assert not re.search(r'#\s*[\w-]+', sol + model), 'Individuals must not be word definitions'
+    bodies = individuals(sol)
+    assert set(bodies) == {'Sun', 'Sol-System', *PLANETS}
+    assert bodies['Sun'][0] == 'star'
     for planet in PLANETS:
-        assert definition(sol, planet)[0] == 'planet:', planet
-    earth = definition(sol, 'Earth')[1]
+        assert bodies[planet][0] == 'planet', planet
+    earth = bodies['Earth'][1]
     poses = re.findall(r'orientation:\s*\{xRot:(\d+),\s*yRot:(\d+),\s*zRot:(\d+)\}', earth)
     assert poses == [('0', '0', '0'), ('0', '0', '1')], poses
     assert earth.count('planet-state:') == 2 and compact(earth).endswith('...}')
-    system = compact(definition(sol, 'Sol-System')[1])
+    system = compact(bodies['Sol-System'][1])
+    assert bodies['Sol-System'][0] == 'solar-system'
     assert system.startswith('{Tsolar-system-state:') and system.endswith('...}')
-    assert 'stars:*1+{star|Sun}' in system
-    planets = re.search(r'planets:\s*\*8\+\{planet\|([^}]+)\}', definition(sol, 'Sol-System')[1])
-    assert planets and tuple(planets.group(1).split()) == PLANETS
-    milky_way = compact(definition(model, 'Milky-Way')[1])
-    assert milky_way.startswith('{Tgalaxy-state:') and 'solar-systems:{solar-system|Sol-System...}' in milky_way
-    collection = definition(model, 'known-galaxies')[1]
-    assert not compact(collection).startswith('{T')
-    population = re.search(r'^\s*galaxies:', collection, re.M)
-    assert population and compact(braced(collection, population.end())) == '{galaxy|Milky-WayAndromeda...}'
-    assert len(re.findall(r'^\s*known-galaxies\s*$', model, re.M)) == 1
-    sol_path = '%self.galaxies.Milky-Way@[1].solar-systems.Sol-System'
-    names = {'%self.galaxies.Milky-Way': 'Milky Way', '%self.galaxies.Andromeda': 'Andromeda', sol_path: 'Sol System', sol_path+'@[1].stars.Sun': 'Sun'}
-    names.update({sol_path+'@[1].planets.'+p: p for p in PLANETS})
-    actual = dict(re.findall(r'\{([%\w.@\[\]-]+)\^name=\{spelling="([^"]+)"', model))
-    assert actual == names, 'Name assertions must address the introduced bodies'
-    assert '%self.galaxies.Milky-Way.asTList.begin' in collection and '%W@[6600 : *100+{million-year| ...}].cut' in model
-    print('Authored astronomy checks PASS: separate S/T levels, one Sun, eight planets, two Earth states, twelve occurrence-name assertions.')
+    assert 'stars:*1+{star|~Sun}' in system
+    planets = re.search(r'planets:\s*\*8\+\{planet\|([^}]+)\}', bodies['Sol-System'][1])
+    assert planets and tuple(planets.group(1).split()) == tuple('~'+name for name in PLANETS)
+    galaxies = individuals(model)
+    assert set(galaxies) == {'Milky-Way', 'Andromeda'}
+    assert all(kind == 'galaxy' for kind, _ in galaxies.values())
+    milky_way = compact(galaxies['Milky-Way'][1])
+    assert milky_way.startswith('{Tgalaxy-state:') and 'solar-systems:{solar-system|~Sol-System...}' in milky_way
+    population = re.search(r'^\s*galaxies:', model, re.M)
+    assert population and compact(braced(model, population.end())) == '{galaxy|~Milky-Way~Andromeda...}'
+    assert '~Milky-Way.asTList.begin' in model and '%W@[6600 : *100+{million-year| ...}].cut' in model
+    print('Authored astronomy checks PASS: general # models, twelve ^name individuals, separate S/T levels, one Sun, eight planets, two Earth states.')
 
 
 def encode(text):
@@ -109,7 +123,8 @@ def check_engine(root, executable, normalize):
         assets = work / 'assets'
         assets.mkdir()
         (assets / 'public').symlink_to(root / 'public', target_is_directory=True)
-        (assets / 'astronomy-context.pr').symlink_to(root / 'tests/astronomy-context.pr')
+        for context in ('astronomy-context.pr', 'astronomy-types-context.pr'):
+            (assets / context).symlink_to(root / 'tests' / context)
         paths = ('KernelKB.pr', 'Nature/Space/Space.pr', 'Nature/Space/Sol.pr', 'PublicKB.pr')
         fixture = work / 'parse.tst'
         fixture.write_text('\n'.join(f'astronomy/parse/{i}, Parse actual source, {encode((root / "public" / path).read_text())}, , parse'
@@ -117,7 +132,9 @@ def check_engine(root, executable, normalize):
         if not run_fixture(executable, fixture, work, len(paths)):
             return False
         if normalize:
-            return run_fixture(executable, root / 'tests/astronomy-model.tst', work, 9)
+            fixture = root / 'tests/astronomy-model.tst'
+            count = sum(bool(line.strip()) and not line.lstrip().startswith('#') for line in fixture.read_text().splitlines())
+            return run_fixture(executable, fixture, work, count)
         print('Parser checks PASS. Runtime normalization is separate; use --normalize to run its acceptance cases.')
         return True
 
