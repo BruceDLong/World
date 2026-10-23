@@ -52,10 +52,8 @@
         &*1000 + { million-year | ... }
     }
 
-    #star = {T ...}
-    #planet = {T ...}
-    #solar-system = {T star, planets, ...}
-    #galaxy = *(100000000000000+_)+{T solar-system| ...}
+    // Astronomy histories and their simultaneous populations are defined in
+    // Nature/Space/Space.pr, loaded through Nature.pr below.
 
 
 // Open these files to see what they contain.

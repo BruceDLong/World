@@ -36,6 +36,61 @@ checkout before building with:
 test -f Resources/public/KernelKB.pr
 ```
 
+## Astronomy histories and Sol System
+
+`public/Nature/Space/Space.pr` defines each star, planet, solar system and
+galaxy as a T-history of S-states. A galaxy state contains a simultaneous
+population of solar systems; a solar-system state contains populations of
+stars and planets. Population members are not successive states. The general
+models leave population sizes open and permit multiple stars in a system.
+
+`public/Nature/Space/Sol.pr` supplies the named Sun and the eight planets:
+Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Its supplied
+Sol-System state has one star and eight planets. These counts constrain that
+state; formation chronology and later population changes are not modeled.
+
+`public/PublicKB.pr` applies `known-galaxies` once, introducing Milky Way and
+Andromeda in that instance's galaxy population.
+The supplied Milky Way state introduces Sol-System, whose state introduces each
+named body once. Name associations address those introduced occurrences by
+paths rooted in `%self`, the owning `known-galaxies` instance. Applying the named definitions elsewhere would create additional
+occurrences; equal spellings alone do not assert object identity. The existing
+Milky Way beginning constraint in a World span is preserved.
+
+Earth has two explicit local states with orientations `(0,0,0)` and `(0,0,1)`
+in a chosen frame, followed by an open future. The angles use radians; no
+elapsed time, rotation rate, formation date, orbit or location is supplied.
+These are states of one Earth occurrence within the planet population.
+
+Run the authored-structure and real-parser checks with:
+
+```sh
+python3 tests/check_astronomy.py --proteus ../Proteus/LocalBuild/TestProteus
+```
+
+The structure checks cover history/population levels, the named inventory,
+Earth's two orientations, and name assertions targeting the introduced bodies.
+They do not implement or certify Proteus normalization. Run the separate,
+intended runtime acceptance cases with:
+
+```sh
+python3 tests/check_astronomy.py --proteus ../Proteus/LocalBuild/TestProteus --normalize
+```
+
+At Proteus `41c6efc`, all four source-parser checks pass. All nine runtime
+cases remain active failures: Earth/Sol reads report `Generated segment layout
+needs its inherited named obligations`; finite galaxy/system history controls
+report `Named list template needs an occurrence-width proof`. The runner
+returns nonzero for those failures and keeps the intended scalar expectations.
+The synthetic World bootstrap's unresolved symbolic-extent failure is a
+separate prerequisite; the isolated astronomy context deliberately tests the
+actual astronomy files independently of that bootstrap.
+
+An isolated Slipstream run with these fresh World sources still renders the
+existing two Rubix states and navigates forward/back to the same occurrence,
+with no cursor/display errors and normal shutdown. This is consumer regression
+coverage, not astronomy execution certification.
+
 ## Face-based Rubix model under construction
 
 `public/Things/rubixFaces.pr` is the new model. `Things.pr` still loads the

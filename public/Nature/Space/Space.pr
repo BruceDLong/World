@@ -1,6 +1,23 @@
-// Physics model: This model describes the universe and outer-space.
-// Proteus: beta
-// Language: en
-
+// Astronomy model: histories contain simultaneous states at their own level.
+// Populations belong inside those states, rather than in temporal succession.
 {
+    #star-state = {thing, ...}
+    #star = {T star-state| ...}
+
+    #planet-state = {thing, ...}
+    #planet = {T planet-state| ...}
+
+    // Multiple stars are allowed in the general solar-system model.
+    #solar-system-state = {
+        stars:{star| ...},
+        planets:{planet| ...},
+        ...
+    }
+    #solar-system = {T solar-system-state| ...}
+
+    #galaxy-state = {
+        solar-systems:{solar-system| ...},
+        ...
+    }
+    #galaxy = {T galaxy-state| ...}
 }
