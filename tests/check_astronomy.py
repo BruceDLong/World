@@ -40,15 +40,15 @@ def definition(text, name):
 
 
 def individuals(text):
-    """Read this fixture's explicit body-history/name associations, not meaning."""
+    """Read this fixture's explicit body-history/cursor bindings, not meaning."""
     result = {}
     for match in re.finditer(r'(?<![\w-])(star|planet|solar-system|galaxy):\s*(?=\{T)', text):
         body = braced(text, match.end())
         following = text[match.end():]
         first = following.index('{')
         suffix = following[first+len(body):]
-        name = re.match(r'\s*\^name\s*=\s*([\w-]+)\b', suffix)
-        assert name, 'Missing individual name for ' + match.group(1)
+        name = re.match(r'\s*#([\w-]+)\s*=\s*%ctx\.([\w-]+)\b', suffix)
+        assert name and name[2] == match.group(1), 'Missing individual cursor binding for ' + match.group(1)
         assert name[1] not in result, 'Duplicate individual: ' + name[1]
         result[name[1]] = (match.group(1), body)
     return result
@@ -66,14 +66,17 @@ def check_model(root):
     kernel = code(public / 'KernelKB.pr')
     for noun in ('star', 'planet', 'solar-system', 'galaxy'):
         qualifier, body = definition(space, noun)
-        assert not qualifier and compact(body) == '{T' + noun + '-state|...}', noun
+        assert not qualifier and compact(body).startswith('{T{') and compact(body).endswith('|...}'), noun
+        assert not re.search(r'#' + re.escape(noun) + r'-state\s*=', space), 'Duplicate state definition: ' + noun
         assert not re.search(r'#' + re.escape(noun) + r'\s*=', kernel), 'Duplicate kernel model: ' + noun
-        qualifier, state = definition(space, noun + '-state')
-        assert not qualifier and not compact(state).startswith('{T'), 'State must be an S-context: ' + noun
-    assert 'solar-systems:{solar-system|...}' in compact(definition(space, 'galaxy-state')[1])
-    system_state = compact(definition(space, 'solar-system-state')[1])
+        state = braced(body, body.index('T') + 1)
+        assert not compact(state).startswith('{T'), 'State must be an S-context: ' + noun
+    assert 'solar-systems:{solar-system|...}' in compact(braced(definition(space, 'galaxy')[1], 2))
+    system_state = compact(braced(definition(space, 'solar-system')[1], 2))
     assert 'stars:{star|...}' in system_state and 'planets:{planet|...}' in system_state
-    assert not re.search(r'#\s*[\w-]+', sol + model), 'Individuals must not be word definitions'
+    headers = re.findall(r'#([\w-]+)\s*=\s*([^\n]+)', sol + model)
+    assert len(headers) == 12 and all(rhs.startswith('%ctx.') for _, rhs in headers), 'Individuals must bind existing occurrences'
+    assert '^name' not in sol + model and not re.search(r'~[A-Za-z]', sol + model), 'Legacy namespace naming'
     bodies = individuals(sol)
     assert set(bodies) == {'Sun', 'Sol-System', *PLANETS}
     assert bodies['Sun'][0] == 'star'
@@ -82,22 +85,22 @@ def check_model(root):
     earth = bodies['Earth'][1]
     poses = re.findall(r'orientation:\s*\{xRot:(\d+),\s*yRot:(\d+),\s*zRot:(\d+)\}', earth)
     assert poses == [('0', '0', '0'), ('0', '0', '1')], poses
-    assert earth.count('planet-state:') == 2 and compact(earth).endswith('...}')
+    assert earth.count('orientation:') == 2 and compact(earth).endswith('...}')
     system = compact(bodies['Sol-System'][1])
     assert bodies['Sol-System'][0] == 'solar-system'
-    assert system.startswith('{Tsolar-system-state:') and system.endswith('...}')
-    assert 'stars:*1+{star|~Sun}' in system
+    assert system.startswith('{T{') and system.endswith('...}')
+    assert 'stars:*1+{star|%Sun}' in system
     planets = re.search(r'planets:\s*\*8\+\{planet\|([^}]+)\}', bodies['Sol-System'][1])
-    assert planets and tuple(planets.group(1).split()) == tuple('~'+name for name in PLANETS)
+    assert planets and tuple(planets.group(1).split()) == tuple('%'+name for name in PLANETS)
     galaxies = individuals(model)
     assert set(galaxies) == {'Milky-Way', 'Andromeda'}
     assert all(kind == 'galaxy' for kind, _ in galaxies.values())
     milky_way = compact(galaxies['Milky-Way'][1])
-    assert milky_way.startswith('{Tgalaxy-state:') and 'solar-systems:{solar-system|~Sol-System...}' in milky_way
+    assert milky_way.startswith('{T{') and 'solar-systems:{solar-system|%Sol-System...}' in milky_way
     population = re.search(r'^\s*galaxies:', model, re.M)
-    assert population and compact(braced(model, population.end())) == '{galaxy|~Milky-Way~Andromeda...}'
-    assert '~Milky-Way.asTList.begin' in model and '%W@[6600 : *100+{million-year| ...}].cut' in model
-    print('Authored astronomy checks PASS: general # models, twelve ^name individuals, separate S/T levels, one Sun, eight planets, two Earth states.')
+    assert population and compact(braced(model, population.end())) == '{galaxy|%Milky-Way%Andromeda...}'
+    assert '%Milky-Way.asTList.begin' in model and '%W@[6600 : *100+{million-year| ...}].cut' in model
+    print('Authored astronomy checks PASS: unified # names, twelve individual cursor bindings, inline S/T models, one Sun, eight planets, two Earth states.')
 
 
 def encode(text):

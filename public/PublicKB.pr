@@ -1,20 +1,22 @@
 // World model: named individuals and their simultaneous populations.
-// ^name associates names; ~ resolves individuals. # defines general models elsewhere.
+// # binds a reusable model or an individual reference; % names select individuals.
 {
     %INSERT /Nature/Space/Sol.pr
 
     galaxy:{T
-        galaxy-state:{
-            solar-systems:{solar-system| ~Sol-System ...}
+        {
+            solar-systems:{solar-system| %Sol-System ...}
         }
         ...
-    }^name=Milky-Way
-    galaxy:{T ...}^name=Andromeda
+    }
+    #Milky-Way=%ctx.galaxy
+    galaxy:{T ...}
+    #Andromeda=%ctx.galaxy
 
     // Many galaxies coexist. Each reference selects an already named galaxy
     // with its own history; these are not successive states of one galaxy.
-    galaxies:{galaxy| ~Milky-Way ~Andromeda ...}
+    galaxies:{galaxy| %Milky-Way %Andromeda ...}
 
     // Preserve the existing broad start constraint on the named individual.
-    ~Milky-Way.asTList.begin = %W@[6600 : *100+{million-year| ...}].cut
+    %Milky-Way.asTList.begin = %W@[6600 : *100+{million-year| ...}].cut
 }

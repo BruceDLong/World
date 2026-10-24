@@ -1,23 +1,14 @@
-// Astronomy model: histories contain simultaneous states at their own level.
-// Populations belong inside those states, rather than in temporal succession.
+// Each model describes a lifetime; its listSpec describes one S-state.
 {
-    #star-state = {thing, ...}
-    #star = {T star-state| ...}
-
-    #planet-state = {thing, ...}
-    #planet = {T planet-state| ...}
-
-    // Multiple stars are allowed in the general solar-system model.
-    #solar-system-state = {
+    #star = {T {thing, ...}| ...}
+    #planet = {T {thing, ...}| ...}
+    #solar-system = {T {
         stars:{star| ...},
         planets:{planet| ...},
         ...
-    }
-    #solar-system = {T solar-system-state| ...}
-
-    #galaxy-state = {
+    }| ...}
+    #galaxy = {T {
         solar-systems:{solar-system| ...},
         ...
-    }
-    #galaxy = {T galaxy-state| ...}
+    }| ...}
 }

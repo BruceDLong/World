@@ -1,35 +1,45 @@
-// Individuals are introduced through ^name; # is reserved for general models.
-// Use ~Sun, ~Earth, etc. to resolve these same bodies rather than apply templates.
+// Each # declaration below binds an existing individual. %Sun, %Earth, etc.
+// resolve those same bodies; reusable models live in Space.pr.
 // Planet inventory: https://science.nasa.gov/solar-system/planets/
 {
-    star:{T ...}^name=Sun
-    planet:{T ...}^name=Mercury
-    planet:{T ...}^name=Venus
+    star:{T ...}
+    #Sun=%ctx.star
+    planet:{T ...}
+    #Mercury=%ctx.planet
+    planet:{T ...}
+    #Venus=%ctx.planet
 
     // A tiny local history in one chosen reference frame. The two supplied
     // orientations differ by one radian about local Z. No elapsed time,
     // formation date, orbit or rotation rate is asserted. Locations and
     // later history remain unknown. Both states belong to the named Earth.
     planet:{T
-        planet-state:{thing:{orientation:{xRot:0, yRot:0, zRot:0}}}
-        planet-state:{thing:{orientation:{xRot:0, yRot:0, zRot:1}}}
+        {thing:{orientation:{xRot:0, yRot:0, zRot:0}}}
+        {thing:{orientation:{xRot:0, yRot:0, zRot:1}}}
         ...
-    }^name=Earth
+    }
+    #Earth=%ctx.planet
 
-    planet:{T ...}^name=Mars
-    planet:{T ...}^name=Jupiter
-    planet:{T ...}^name=Saturn
-    planet:{T ...}^name=Uranus
-    planet:{T ...}^name=Neptune
+    planet:{T ...}
+    #Mars=%ctx.planet
+    planet:{T ...}
+    #Jupiter=%ctx.planet
+    planet:{T ...}
+    #Saturn=%ctx.planet
+    planet:{T ...}
+    #Uranus=%ctx.planet
+    planet:{T ...}
+    #Neptune=%ctx.planet
 
     // These population entries reference the individuals introduced above.
     // Only this supplied state fixes the inventory to one star/eight planets;
     // other states and formation chronology are not supplied here.
     solar-system:{T
-        solar-system-state:{
-            stars:*1+{star| ~Sun},
-            planets:*8+{planet| ~Mercury ~Venus ~Earth ~Mars ~Jupiter ~Saturn ~Uranus ~Neptune}
+        {
+            stars:*1+{star| %Sun},
+            planets:*8+{planet| %Mercury %Venus %Earth %Mars %Jupiter %Saturn %Uranus %Neptune}
         }
         ...
-    }^name=Sol-System
+    }
+    #Sol-System=%ctx.solar-system
 }

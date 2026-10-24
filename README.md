@@ -49,20 +49,24 @@ Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Its supplied
 Sol-System state has one star and eight planets. These counts constrain that
 state; formation chronology and later population changes are not modeled.
 
-General word definitions use `#`, such as `#planet`. Individual bodies are
-introduced by external name associations such as `planet:{T ...}^name=Earth`.
-A description can also contain a `^name=Bob` field. Use `~Earth` to resolve the
-named individual; a bare name value and its bearer are distinct. These names do
-not define reusable `#Earth` or `#Sun` templates, and referring to them must not
-instantiate additional bodies. The simple examples need no explicit spelling
-or pronunciation records.
+The unified namespace uses `#` for both reusable models and bindings to existing
+individuals. `#planet={T {thing, ...}|...}` defines a temporal model with an
+inline state listSpec; `#planet.listSpec` exposes that state template without
+maintaining a second `planet-state` definition. `planet` applies the model,
+while `#planet` reads the template itself.
 
-`public/PublicKB.pr` introduces Milky-Way and Andromeda through `^name`, then
-references them in a simultaneous galaxy population. Its supplied Milky Way
-state references the named Sol-System, whose supplied state references the
-named Sun and eight planets. The existing Milky Way beginning constraint in a
-World span is preserved. The source keeps the existing single-token spellings
-`Milky-Way` and `Sol-System`; it does not assume a mapping from spaces to hyphens.
+After introducing a body, `#Earth=%ctx.planet` binds its occurrence once.
+`%Earth` selects that same individual and does not instantiate another planet.
+A binding is immutable, although checked constraints may establish previously
+unknown facts about its referent. `^name` remains ordinary external relationship
+data and does not register a namespace name.
+
+`public/PublicKB.pr` binds Milky-Way and Andromeda in the same way, then
+references `%Milky-Way` and `%Andromeda` in a simultaneous galaxy population.
+Its supplied Milky Way state references `%Sol-System`, whose state references
+`%Sun` and the eight named planets. The existing Milky Way beginning constraint
+in a World span is preserved. Single-token spellings `Milky-Way` and `Sol-System`
+remain explicit; there is no assumed mapping from spaces to hyphens.
 
 Earth has two explicit local states with orientations `(0,0,0)` and `(0,0,1)`
 in a chosen frame, followed by an open future. The angles use radians; no
@@ -76,7 +80,7 @@ python3 tests/check_astronomy.py --proteus ../Proteus/LocalBuild/TestProteus
 ```
 
 The structure checks cover history/population levels, the named inventory,
-Earth's two orientations, and twelve individual name associations.
+Earth's two orientations, and twelve individual cursor bindings.
 They do not implement or certify Proteus normalization. Run the separate,
 intended runtime acceptance cases with:
 
@@ -84,21 +88,14 @@ intended runtime acceptance cases with:
 python3 tests/check_astronomy.py --proteus ../Proteus/LocalBuild/TestProteus --normalize
 ```
 
-At Proteus `41c6efc`, all four source-parser checks pass. The runtime file has
-14 acceptance cases: the external-name lookup control and external-field parser
-case pass; 12 remain active failures. The three individual-name cases report
-`Named value has no available definition`. All seven actual Earth/Sol reads
-stop during context loading at the same diagnostic, before their queries run.
-The two finite history controls use `astronomy-types-context.pr` without the
-named data, and independently report `Named list template needs an
-occurrence-width proof`. The runner returns nonzero and preserves the intended
-results. The symbolic World bootstrap remains a separate known prerequisite.
-
-The engine currently records external associations and supports the basic
-`~name` property lookup. Word-valued individual naming and resolution through
-those names need further implementation; the model does not replace them with
-word definitions. Naming scope, collisions and richer name metadata remain
-outside this example.
+With the unified naming implementation, all four source-parser checks pass.
+The runtime file retains 14 cases: all five naming controls and the two finite
+history controls pass. The seven actual Earth/Sol reads still stop during
+context loading at `Open source correspondence needs span alignment`, before
+their queries run. The runner returns nonzero and preserves the intended
+results. General open-lifetime population correspondence and the symbolic World
+bootstrap remain engine prerequisites; successful naming checks do not certify
+astronomy execution.
 
 An isolated Slipstream run with these fresh World sources still renders the
 existing two Rubix states and navigates forward/back to the same occurrence,
