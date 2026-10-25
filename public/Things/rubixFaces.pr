@@ -9,8 +9,8 @@
 // Arbitrary supplied states still need occupancy/bijection validation; the
 // planned face-turn permutations preserve those constraints from solved input.
 {
-    #cube-plastic = color:{hue:0, saturation:0, brightness:0.2}
-    #cube-white = color:{hue:0, saturation:0, brightness:1}
+    #cube-plastic = #color:{hue:0, saturation:0, brightness:0.2}
+    #cube-white = #color:{hue:0, saturation:0, brightness:1}
     #cube-sticker = {color}
     #cubie-id = _
 
@@ -45,13 +45,13 @@
         {6 5 3 4 1 2}
         {6 5 4 3 2 1}
     ]
-    #cube-identity-orientation = cube-axis-orientation:{1 2 3 4 5 6}
+    #cube-identity-orientation = #cube-axis-orientation:{1 2 3 4 5 6}
     // Sticker order is the same six LOCAL signed directions as above.
     // ID is scoped by the owning cube; two different cubes are not identified.
     #cubie = {cubie-id, *6+{cube-sticker| ...}}
-    #occupant = cubie
+    #occupant = #cubie
     #cube-slot = {location, occupant, cube-axis-orientation}
-    #center-slot = cube-slot
+    #center-slot = #cube-slot
     #edge-slots = *4+{cube-slot| ...}
     #corner-slots = *4+{cube-slot| ...}
     #cube-face = {color, cube-axis-orientation, center-slot, edge-slots, corner-slots}
@@ -171,7 +171,7 @@
     // A solved initial condition, not an invariant imposed on every state.
     // Each occupant is a reference to this cube's inventory. Later turns move
     // that reference and its orientation; they do not rebuild sticker values.
-    #solved-rubix-cube = rubix-cube:{
+    #solved-rubix-cube = #rubix-cube:{
         history:{T rubix-state|
             {
                 slots:*26+{cube-slot:{cube-identity-orientation,}|

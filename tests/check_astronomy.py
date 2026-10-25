@@ -40,9 +40,17 @@ def definition(text, name):
 
 
 def individuals(text):
-    """Read this fixture's explicit body-history/cursor bindings, not meaning."""
+    """Read this fixture's constructor and existing-occurrence bindings."""
     result = {}
+    for match in re.finditer(r'#([\w-]+)\s*=\s*(star|planet|solar-system|galaxy)\b', text):
+        tail = text[match.end():]
+        body = braced(text, match.end()) if re.match(r'\s*:\s*\{T', tail) else ''
+        assert match[1] not in result, 'Duplicate individual: ' + match[1]
+        result[match[1]] = (match[2], body)
+    # Existing World galaxy declarations still name their preceding occurrence.
     for match in re.finditer(r'(?<![\w-])(star|planet|solar-system|galaxy):\s*(?=\{T)', text):
+        if re.search(r'#[\w-]+\s*=\s*$', text[:match.start()]):
+            continue
         body = braced(text, match.end())
         following = text[match.end():]
         first = following.index('{')
@@ -66,32 +74,43 @@ def check_model(root):
     kernel = code(public / 'KernelKB.pr')
     for noun in ('star', 'planet', 'solar-system', 'galaxy'):
         qualifier, body = definition(space, noun)
-        assert not qualifier and compact(body).startswith('{T{') and compact(body).endswith('|...}'), noun
+        assert qualifier == '#' and compact(body).startswith('{T{') and compact(body).endswith('|...}'), noun
         assert not re.search(r'#' + re.escape(noun) + r'-state\s*=', space), 'Duplicate state definition: ' + noun
         assert not re.search(r'#' + re.escape(noun) + r'\s*=', kernel), 'Duplicate kernel model: ' + noun
         state = braced(body, body.index('T') + 1)
         assert not compact(state).startswith('{T'), 'State must be an S-context: ' + noun
-    assert 'solar-systems:{solar-system|...}' in compact(braced(definition(space, 'galaxy')[1], 2))
+    assert 'solar-systems' in compact(braced(definition(space, 'galaxy')[1], 2))
     system_state = compact(braced(definition(space, 'solar-system')[1], 2))
-    assert 'stars:{star|...}' in system_state and 'planets:{planet|...}' in system_state
+    assert system_state.startswith('{star,planets,')
     headers = re.findall(r'#([\w-]+)\s*=\s*([^\n]+)', sol + model)
-    assert len(headers) == 12 and all(rhs.startswith('%ctx.') for _, rhs in headers), 'Individuals must bind existing occurrences'
+    assert len(headers) == 12, 'Expected twelve named individuals'
+    assert not any(rhs.startswith('#') for _, rhs in headers), 'Individual bindings must not construct templates'
     assert '^name' not in sol + model and not re.search(r'~[A-Za-z]', sol + model), 'Legacy namespace naming'
     bodies = individuals(sol)
-    assert set(bodies) == {'Sun', 'Sol-System', *PLANETS}
+    assert set(bodies) == {'Sun', 'sol-system', *PLANETS}
     assert bodies['Sun'][0] == 'star'
     for planet in PLANETS:
         assert bodies[planet][0] == 'planet', planet
-    earth = bodies['Earth'][1]
+    earth_ref = re.search(r'%Earth\^T\s*=\s*', sol)
+    assert earth_ref, 'Missing Earth temporal-span assertion'
+    earth = braced(sol, earth_ref.end())
     poses = re.findall(r'orientation:\s*\{xRot:(\d+),\s*yRot:(\d+),\s*zRot:(\d+)\}', earth)
     assert poses == [('0', '0', '0'), ('0', '0', '1')], poses
     assert earth.count('orientation:') == 2 and compact(earth).endswith('...}')
-    system = compact(bodies['Sol-System'][1])
-    assert bodies['Sol-System'][0] == 'solar-system'
+    system_body = bodies['sol-system'][1]
+    system = compact(system_body)
+    assert bodies['sol-system'][0] == 'solar-system'
     assert system.startswith('{T{') and system.endswith('...}')
-    assert 'stars:*1+{star|%Sun}' in system
-    planets = re.search(r'planets:\s*\*8\+\{planet\|([^}]+)\}', bodies['Sol-System'][1])
-    assert planets and tuple(planets.group(1).split()) == tuple('%'+name for name in PLANETS)
+    inventory = braced(system_body, system_body.index('T') + 1)
+    assert '#Sun=star,' in compact(inventory)
+    planets_start = re.search(r'planets\s*:', inventory)
+    assert planets_start, 'Missing planet population'
+    population = braced(inventory, planets_start.end())
+    assert tuple(re.findall(r'#([\w-]+)\s*=\s*planet\b', population)) == PLANETS
+    after_inventory = system_body[system_body.index(inventory)+len(inventory):]
+    assert after_inventory.lstrip().startswith('|'), 'Inventory must constrain every Sol state'
+    first_state = braced(after_inventory, after_inventory.index('|') + 1)
+    assert '%Earth^T=' in compact(first_state), 'Earth history must be inside one Sol state'
     galaxies = individuals(model)
     assert set(galaxies) == {'Milky-Way', 'Andromeda'}
     assert all(kind == 'galaxy' for kind, _ in galaxies.values())
@@ -100,7 +119,7 @@ def check_model(root):
     population = re.search(r'^\s*galaxies:', model, re.M)
     assert population and compact(braced(model, population.end())) == '{galaxy|%Milky-Way%Andromeda...}'
     assert '%Milky-Way.asTList.begin' in model and '%W@[6600 : *100+{million-year| ...}].cut' in model
-    print('Authored astronomy checks PASS: unified # names, twelve individual cursor bindings, inline S/T models, one Sun, eight planets, two Earth states.')
+    print('Authored astronomy checks PASS: unified # names, nested constructors and aliases, explicit templates and S/T models, one Sun, eight planets, two Earth states.')
 
 
 def encode(text):

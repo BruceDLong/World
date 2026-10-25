@@ -3,11 +3,11 @@
 // Cube axes: +X green, -X blue, +Y white, -Y yellow, +Z red, -Z orange.
 // Face-local slots reference the same physical cubies from different frames.
 {
-    #front-color = color
-    #top-color = color
-    #side-color = color
-    #face-color = color
-    #base-color = gray
+    #front-color = #color
+    #top-color = #color
+    #side-color = #color
+    #face-color = #color
+    #base-color = #gray
     #side = {color}
 
     // Body frame: front is +Z, top is +Y, and the third corner sticker is +X.
@@ -31,7 +31,7 @@
 
     // One initial arrangement. The general state definition does not fix poses.
     // Corner color roles choose a proper body frame, never a mirrored rotation.
-    #solved-rubix-state = rubix-state:{
+    #solved-rubix-state = #rubix-state:{
         parts:{
             center-cubes:*6+{
                 center-cube:{front-color=red, thing:{location:{xLoc:0, yLoc:0, zLoc:1.1}, orientation:{xRot:0, yRot:0, zRot:0}}},

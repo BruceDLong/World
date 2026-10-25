@@ -70,13 +70,13 @@ def generate(path):
          '{',
          '    #rubix-placement = *3+{slot-name:$, occupant, cubie-frame:_}',
          '    // Canonical storage chooses one existing face-local name per shared slot.']
-    for piece,name in canonical.items():out.append("    #"+typ(piece)+" = rubix-placement:{slot-name:'"+name+"',}")
+    for piece,name in canonical.items():out.append("    #"+typ(piece)+" = #rubix-placement:{slot-name:'"+name+"',}")
     out+=['    #rubix-placements = *26+{'+', '.join(typ(k) for k in canonical)+'}',
           '    // Entry order is +X, -X, +Y, -Y, +Z, -Z; entries identify local body axes.',
           '    #rubix-frame-catalog = {']
     for f in frames:
         out.append('        {axes:{'+' '.join(map(str,f))+'}, orientation:'+record(('xRot','yRot','zRot'),poses[f])+'}')
-    out+=['    }','    #solved-rubix-placements = rubix-placements:{']
+    out+=['    }','    #solved-rubix-placements = #rubix-placements:{']
     for piece in canonical:
         kind,colors=piece
         body=', '.join(role+'='+color for role,color in zip(('front-color','top-color','side-color'),colors))
@@ -103,7 +103,7 @@ def generate(path):
     # Projection retains the existing renderer-facing Rubix state vocabulary.
     out+=['', '    // Display is a derived view. Occupants retain their own color descriptions;',
           '    // placement supplies the current pose. Face-local slots share the rendered occupants.',
-          '    #placed-rubix-state = rubix-state:{', '        placements,', '        parts:{']
+          '    #placed-rubix-state = #rubix-state:{', '        placements,', '        parts:{']
     for kind,group in (('center-cube','center-cubes'),('edge-cube','edge-cubes'),('corner-cube','corner-cubes')):
         members=[p for p in canonical if p[0]==kind]
         out.append('            '+group+':*'+str(len(members))+'+{')

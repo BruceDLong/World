@@ -4,7 +4,7 @@
 
 {
     #rat = *_+_  // Rational number; retain the existing numeric model.
-    #reel = rat  // Compatibility spelling for existing models.
+    #reel = #rat  // Compatibility spelling for existing models.
 
     // -----------------------------
     // Some low level units

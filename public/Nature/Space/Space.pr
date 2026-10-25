@@ -1,14 +1,14 @@
 // Each model describes a lifetime; its listSpec describes one S-state.
 {
-    #star = {T {thing, ...}| ...}
-    #planet = {T {thing, ...}| ...}
-    #solar-system = {T {
-        stars:{star| ...},
-        planets:{planet| ...},
+    #star = #{T {thing, ...}| ...}
+    #planet = #{T {thing, ...}| ...}
+    #solar-system = #{T {
+        star,  // Only 1 start for now.
+        planets,
         ...
     }| ...}
-    #galaxy = {T {
-        solar-systems:{solar-system| ...},
+    #galaxy = #{T {
+        solar-systems,
         ...
     }| ...}
 }

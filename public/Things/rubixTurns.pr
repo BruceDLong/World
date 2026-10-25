@@ -8,32 +8,32 @@
 {
     #rubix-placement = *3+{slot-name:$, occupant, cubie-frame:_}
     // Canonical storage chooses one existing face-local name per shared slot.
-    #rubix-front-center-slot = rubix-placement:{slot-name:'front.center',}
-    #rubix-front-n-slot = rubix-placement:{slot-name:'front.n',}
-    #rubix-front-e-slot = rubix-placement:{slot-name:'front.e',}
-    #rubix-front-s-slot = rubix-placement:{slot-name:'front.s',}
-    #rubix-front-w-slot = rubix-placement:{slot-name:'front.w',}
-    #rubix-front-ne-slot = rubix-placement:{slot-name:'front.ne',}
-    #rubix-front-se-slot = rubix-placement:{slot-name:'front.se',}
-    #rubix-front-sw-slot = rubix-placement:{slot-name:'front.sw',}
-    #rubix-front-nw-slot = rubix-placement:{slot-name:'front.nw',}
-    #rubix-back-center-slot = rubix-placement:{slot-name:'back.center',}
-    #rubix-back-n-slot = rubix-placement:{slot-name:'back.n',}
-    #rubix-back-e-slot = rubix-placement:{slot-name:'back.e',}
-    #rubix-back-s-slot = rubix-placement:{slot-name:'back.s',}
-    #rubix-back-w-slot = rubix-placement:{slot-name:'back.w',}
-    #rubix-back-ne-slot = rubix-placement:{slot-name:'back.ne',}
-    #rubix-back-se-slot = rubix-placement:{slot-name:'back.se',}
-    #rubix-back-sw-slot = rubix-placement:{slot-name:'back.sw',}
-    #rubix-back-nw-slot = rubix-placement:{slot-name:'back.nw',}
-    #rubix-up-center-slot = rubix-placement:{slot-name:'up.center',}
-    #rubix-up-e-slot = rubix-placement:{slot-name:'up.e',}
-    #rubix-up-w-slot = rubix-placement:{slot-name:'up.w',}
-    #rubix-down-center-slot = rubix-placement:{slot-name:'down.center',}
-    #rubix-down-e-slot = rubix-placement:{slot-name:'down.e',}
-    #rubix-down-w-slot = rubix-placement:{slot-name:'down.w',}
-    #rubix-left-center-slot = rubix-placement:{slot-name:'left.center',}
-    #rubix-right-center-slot = rubix-placement:{slot-name:'right.center',}
+    #rubix-front-center-slot = #rubix-placement:{slot-name:'front.center',}
+    #rubix-front-n-slot = #rubix-placement:{slot-name:'front.n',}
+    #rubix-front-e-slot = #rubix-placement:{slot-name:'front.e',}
+    #rubix-front-s-slot = #rubix-placement:{slot-name:'front.s',}
+    #rubix-front-w-slot = #rubix-placement:{slot-name:'front.w',}
+    #rubix-front-ne-slot = #rubix-placement:{slot-name:'front.ne',}
+    #rubix-front-se-slot = #rubix-placement:{slot-name:'front.se',}
+    #rubix-front-sw-slot = #rubix-placement:{slot-name:'front.sw',}
+    #rubix-front-nw-slot = #rubix-placement:{slot-name:'front.nw',}
+    #rubix-back-center-slot = #rubix-placement:{slot-name:'back.center',}
+    #rubix-back-n-slot = #rubix-placement:{slot-name:'back.n',}
+    #rubix-back-e-slot = #rubix-placement:{slot-name:'back.e',}
+    #rubix-back-s-slot = #rubix-placement:{slot-name:'back.s',}
+    #rubix-back-w-slot = #rubix-placement:{slot-name:'back.w',}
+    #rubix-back-ne-slot = #rubix-placement:{slot-name:'back.ne',}
+    #rubix-back-se-slot = #rubix-placement:{slot-name:'back.se',}
+    #rubix-back-sw-slot = #rubix-placement:{slot-name:'back.sw',}
+    #rubix-back-nw-slot = #rubix-placement:{slot-name:'back.nw',}
+    #rubix-up-center-slot = #rubix-placement:{slot-name:'up.center',}
+    #rubix-up-e-slot = #rubix-placement:{slot-name:'up.e',}
+    #rubix-up-w-slot = #rubix-placement:{slot-name:'up.w',}
+    #rubix-down-center-slot = #rubix-placement:{slot-name:'down.center',}
+    #rubix-down-e-slot = #rubix-placement:{slot-name:'down.e',}
+    #rubix-down-w-slot = #rubix-placement:{slot-name:'down.w',}
+    #rubix-left-center-slot = #rubix-placement:{slot-name:'left.center',}
+    #rubix-right-center-slot = #rubix-placement:{slot-name:'right.center',}
     #rubix-placements = *26+{rubix-front-center-slot, rubix-front-n-slot, rubix-front-e-slot, rubix-front-s-slot, rubix-front-w-slot, rubix-front-ne-slot, rubix-front-se-slot, rubix-front-sw-slot, rubix-front-nw-slot, rubix-back-center-slot, rubix-back-n-slot, rubix-back-e-slot, rubix-back-s-slot, rubix-back-w-slot, rubix-back-ne-slot, rubix-back-se-slot, rubix-back-sw-slot, rubix-back-nw-slot, rubix-up-center-slot, rubix-up-e-slot, rubix-up-w-slot, rubix-down-center-slot, rubix-down-e-slot, rubix-down-w-slot, rubix-left-center-slot, rubix-right-center-slot}
     // Entry order is +X, -X, +Y, -Y, +Z, -Z; entries identify local body axes.
     #rubix-frame-catalog = {
@@ -62,7 +62,7 @@
         {axes:{6 5 3 4 1 2}, orientation:{xRot:0, yRot:1.570796326794897, zRot:0}}
         {axes:{6 5 4 3 2 1}, orientation:{xRot:0, yRot:-1.570796326794897, zRot:3.141592653589793}}
     }
-    #solved-rubix-placements = rubix-placements:{
+    #solved-rubix-placements = #rubix-placements:{
         rubix-front-center-slot:{occupant=center-cube:{front-color=red,}, cubie-frame:1},
         rubix-front-n-slot:{occupant=edge-cube:{front-color=red, top-color=white,}, cubie-frame:1},
         rubix-front-e-slot:{occupant=edge-cube:{front-color=red, top-color=green,}, cubie-frame:10},
@@ -681,7 +681,7 @@
 
     // Display is a derived view. Occupants retain their own color descriptions;
     // placement supplies the current pose. Face-local slots share the rendered occupants.
-    #placed-rubix-state = rubix-state:{
+    #placed-rubix-state = #rubix-state:{
         placements,
         parts:{
             center-cubes:*6+{

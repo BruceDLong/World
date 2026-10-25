@@ -1,45 +1,28 @@
-// Each # declaration below binds an existing individual. %Sun, %Earth, etc.
-// resolve those same bodies; reusable models live in Space.pr.
-// Planet inventory: https://science.nasa.gov/solar-system/planets/
+// Describes our solar system, 'sol'
 {
-    star:{T ...}
-    #Sun=%ctx.star
-    planet:{T ...}
-    #Mercury=%ctx.planet
-    planet:{T ...}
-    #Venus=%ctx.planet
-
-    // A tiny local history in one chosen reference frame. The two supplied
-    // orientations differ by one radian about local Z. No elapsed time,
-    // formation date, orbit or rotation rate is asserted. Locations and
-    // later history remain unknown. Both states belong to the named Earth.
-    planet:{T
-        {thing:{orientation:{xRot:0, yRot:0, zRot:0}}}
-        {thing:{orientation:{xRot:0, yRot:0, zRot:1}}}
-        ...
-    }
-    #Earth=%ctx.planet
-
-    planet:{T ...}
-    #Mars=%ctx.planet
-    planet:{T ...}
-    #Jupiter=%ctx.planet
-    planet:{T ...}
-    #Saturn=%ctx.planet
-    planet:{T ...}
-    #Uranus=%ctx.planet
-    planet:{T ...}
-    #Neptune=%ctx.planet
-
-    // These population entries reference the individuals introduced above.
-    // Only this supplied state fixes the inventory to one star/eight planets;
-    // other states and formation chronology are not supplied here.
-    solar-system:{T
+    // This listSpec fixes the inventory to one star and eight planets throughout
+    // Sol's history. This is a deliberately simplified starting model.
+    #sol-system = solar-system:{T {
+        #Sun = star,
+        planets: {
+            #Mercury = planet
+            #Venus   = planet
+            #Earth   = planet
+            #Mars    = planet
+            #Jupiter = planet
+            #Saturn  = planet
+            #Uranus  = planet
+            #Neptune = planet
+         }
+        } |
+        // One Sol state, with a finer history for Earth over its span.
         {
-            stars:*1+{star| %Sun},
-            planets:*8+{planet| %Mercury %Venus %Earth %Mars %Jupiter %Saturn %Uranus %Neptune}
+            %Earth^T = {T
+                {thing:{orientation:{xRot:0, yRot:0, zRot:0}}}
+                {thing:{orientation:{xRot:0, yRot:0, zRot:1}}}
+                ...
+            }
         }
         ...
     }
-    #Sol-System=%ctx.solar-system
 }

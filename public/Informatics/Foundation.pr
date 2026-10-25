@@ -36,35 +36,35 @@
 */
 
 ////// TEMP COLOR //////////////////////
-#hue = rat
-#saturation = rat
-#brightness = rat
+#hue = #rat
+#saturation = #rat
+#brightness = #rat
 #color <en> = {hue, saturation, brightness}
-#red <en> = color:{hue:0}
-#blue <en> = color:{hue:4}
-#orange   <en> = color:{hue:30}
-#yellow  <en> = color:{hue:55}
-#green   <en> = color:{hue:110}
-#cyan    <en> = color:{hue:185}
-#purple  <en> = color:{hue:160}
-#magenta <en> = color:{hue:300}
-#pink    <en> = color:{hue:345}
+#red <en> = #color:{hue:0}
+#blue <en> = #color:{hue:4}
+#orange   <en> = #color:{hue:30}
+#yellow  <en> = #color:{hue:55}
+#green   <en> = #color:{hue:110}
+#cyan    <en> = #color:{hue:185}
+#purple  <en> = #color:{hue:160}
+#magenta <en> = #color:{hue:300}
+#pink    <en> = #color:{hue:345}
 // Achromatic middle gray; hue is immaterial when saturation is zero.
-#gray    <en> = color:{saturation:0, brightness:0.5}
-#grey    <en> = gray
-#white   <en> = color:{saturation:0, brightness:1}
+#gray    <en> = #color:{saturation:0, brightness:0.5}
+#grey    <en> = #gray
+#white   <en> = #color:{saturation:0, brightness:1}
 ////////////////////////////
 
     // TODO: Length-metric, define units, add more basic shapes
-    #xRot = rat
-    #yRot = rat
-    #zRot = rat
-    #xLoc = rat
-    #yLoc = rat
-    #zLoc = rat
-    #length = rat
-    #diameter = rat
-    #gauge = rat
+    #xRot = #rat
+    #yRot = #rat
+    #zRot = #rat
+    #xLoc = #rat
+    #yLoc = #rat
+    #zLoc = #rat
+    #length = #rat
+    #diameter = #rat
+    #gauge = #rat
     #orientation <en> = {xRot, yRot, zRot}
     #location <en> = {xLoc, yLoc, zLoc}
     #thing <en> = {location, orientation}
