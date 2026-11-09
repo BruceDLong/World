@@ -1,8 +1,202 @@
-// Face-based Rubix model. Cubies are selected by typed color descriptions.
-// Each time item contains all simultaneous parts. No cubie has an intrinsic index.
-// Cube axes: +X green, -X blue, +Y white, -Y yellow, +Z red, -Z orange.
-// Face-local slots reference the same physical cubies from different frames.
+// Level 1 discrete geometry and the scene description of the Rubix cube.
 {
+    // Level 1. The three perpendicular sets of layers meet at the cubies.
+    // Read an intersection as cube@[z]@[y]@[x]. Along each axis, 1, 2, 3
+    // are the negative, middle and positive positions, one cubie spacing apart.
+    // +X faces green, +Y faces white and +Z faces red. The middle has no face cubie.
+    // Each painted surface keeps its normal in the cubie's own frame.
+    #rubix-blue-surface = {paint:'blue' normal:{-1 0 0}}
+    #rubix-green-surface = {paint:'green' normal:{1 0 0}}
+    #rubix-yellow-surface = {paint:'yellow' normal:{0 -1 0}}
+    #rubix-white-surface = {paint:'white' normal:{0 1 0}}
+    #rubix-orange-surface = {paint:'orange' normal:{0 0 -1}}
+    #rubix-red-surface = {paint:'red' normal:{0 0 1}}
+
+    #rubix-solved-cubie(surfaces) = {
+        surfaces:(%surfaces) body-frame:{1 2 3 -1 -2 -3}
+    }
+
+    // A cube history is a T-list of 3 by 3 by 3 spatial states.
+    #rubix-cubie = {surfaces body-frame:*6+{...}}
+    #rubix-row = *3+{rubix-cubie|...}
+    #rubix-outer-layer = *3+{rubix-row|...}
+    #rubix-middle-layer = {rubix-row {rubix-cubie {} rubix-cubie} rubix-row}
+    #rubix-level-one(history) = %history={T {rubix-outer-layer rubix-middle-layer rubix-outer-layer}|...}
+    #solved-rubix-level-one = {
+        {
+            {
+                rubix-solved-cubie({rubix-blue-surface rubix-yellow-surface rubix-orange-surface})
+                rubix-solved-cubie({rubix-yellow-surface rubix-orange-surface})
+                rubix-solved-cubie({rubix-green-surface rubix-yellow-surface rubix-orange-surface})
+            }
+            {
+                rubix-solved-cubie({rubix-blue-surface rubix-orange-surface})
+                rubix-solved-cubie({rubix-orange-surface})
+                rubix-solved-cubie({rubix-green-surface rubix-orange-surface})
+            }
+            {
+                rubix-solved-cubie({rubix-blue-surface rubix-white-surface rubix-orange-surface})
+                rubix-solved-cubie({rubix-white-surface rubix-orange-surface})
+                rubix-solved-cubie({rubix-green-surface rubix-white-surface rubix-orange-surface})
+            }
+        }
+        {
+            {
+                rubix-solved-cubie({rubix-blue-surface rubix-yellow-surface})
+                rubix-solved-cubie({rubix-yellow-surface})
+                rubix-solved-cubie({rubix-green-surface rubix-yellow-surface})
+            }
+            {
+                rubix-solved-cubie({rubix-blue-surface})
+                {}
+                rubix-solved-cubie({rubix-green-surface})
+            }
+            {
+                rubix-solved-cubie({rubix-blue-surface rubix-white-surface})
+                rubix-solved-cubie({rubix-white-surface})
+                rubix-solved-cubie({rubix-green-surface rubix-white-surface})
+            }
+        }
+        {
+            {
+                rubix-solved-cubie({rubix-blue-surface rubix-yellow-surface rubix-red-surface})
+                rubix-solved-cubie({rubix-yellow-surface rubix-red-surface})
+                rubix-solved-cubie({rubix-green-surface rubix-yellow-surface rubix-red-surface})
+            }
+            {
+                rubix-solved-cubie({rubix-blue-surface rubix-red-surface})
+                rubix-solved-cubie({rubix-red-surface})
+                rubix-solved-cubie({rubix-green-surface rubix-red-surface})
+            }
+            {
+                rubix-solved-cubie({rubix-blue-surface rubix-white-surface rubix-red-surface})
+                rubix-solved-cubie({rubix-white-surface rubix-red-surface})
+                rubix-solved-cubie({rubix-green-surface rubix-white-surface rubix-red-surface})
+            }
+        }
+    }
+
+    // Each face is a section of this same solid. Red and white, for example,
+    // share the row cube@[3]@[3]. Its green end belongs to all three faces.
+    #rubix-red-face(cube) = %cube@[3]
+    #rubix-orange-face(cube) = %cube@[1]
+    #rubix-white-face(cube) = {%cube@[1]@[3] %cube@[2]@[3] %cube@[3]@[3]}
+    #rubix-yellow-face(cube) = {%cube@[1]@[1] %cube@[2]@[1] %cube@[3]@[1]}
+    #rubix-column(square, side) = {
+        {&%square@[1]@[%side]} {&%square@[2]@[%side]} {&%square@[3]@[%side]}
+    }
+    #rubix-blue-face(cube) = {
+        rubix-column(%cube@[1], 1) rubix-column(%cube@[2], 1) rubix-column(%cube@[3], 1)
+    }
+    #rubix-green-face(cube) = {
+        rubix-column(%cube@[1], 3) rubix-column(%cube@[2], 3) rubix-column(%cube@[3], 3)
+    }
+
+    // Read the signed body axes along cube +X, +Y, +Z, -X, -Y, -Z in that order.
+    // A quarter-turn fixes the axial direction and exchanges the two in-plane
+    // directions with one sign change. The paint stays with the body.
+    #rubix-pos-x = 1    #rubix-pos-y = 2    #rubix-pos-z = 3
+    #rubix-neg-x = 4    #rubix-neg-y = 5    #rubix-neg-z = 6
+    #rubix-turned-cubie(p, fromX, fromY, fromZ) = {
+        surfaces:(%p.surfaces)
+        body-frame:{%p.body-frame@[%fromX] %p.body-frame@[%fromY] %p.body-frame@[%fromZ]
+                    -(%p.body-frame@[%fromX]) -(%p.body-frame@[%fromY]) -(%p.body-frame@[%fromZ])}
+    }
+
+    // The rows of a turned square are its former columns. Reversing one
+    // traversal gives a quarter-turn. Reversing the other gives its inverse.
+    #rubix-quarter-face(face, first, last, fromX, fromY, fromZ) = {
+        {
+            rubix-turned-cubie(%face@[%last]@[%first], %fromX, %fromY, %fromZ)
+            rubix-turned-cubie(%face@[2]@[%first], %fromX, %fromY, %fromZ)
+            rubix-turned-cubie(%face@[%first]@[%first], %fromX, %fromY, %fromZ)
+        }
+        {
+            rubix-turned-cubie(%face@[%last]@[2], %fromX, %fromY, %fromZ)
+            rubix-turned-cubie(%face@[2]@[2], %fromX, %fromY, %fromZ)
+            rubix-turned-cubie(%face@[%first]@[2], %fromX, %fromY, %fromZ)
+        }
+        {
+            rubix-turned-cubie(%face@[%last]@[%last], %fromX, %fromY, %fromZ)
+            rubix-turned-cubie(%face@[2]@[%last], %fromX, %fromY, %fromZ)
+            rubix-turned-cubie(%face@[%first]@[%last], %fromX, %fromY, %fromZ)
+        }
+    }
+
+    // Replace a face in the same cube coordinates used to observe it.
+    // The other two layers carry straight through from the previous state.
+    #rubix-with-red(c, f) = {%c@[1] %c@[2] %f}
+    #rubix-with-orange(c, f) = {%f %c@[2] %c@[3]}
+    #rubix-high(row, end) = {%row@[1] %row@[2] %end}
+    #rubix-low(row, end) = {%end %row@[2] %row@[3]}
+    #rubix-with-white(c, f) = {
+        rubix-high(%c@[1], %f@[1]) rubix-high(%c@[2], %f@[2]) rubix-high(%c@[3], %f@[3])
+    }
+    #rubix-with-yellow(c, f) = {
+        rubix-low(%c@[1], %f@[1]) rubix-low(%c@[2], %f@[2]) rubix-low(%c@[3], %f@[3])
+    }
+    #rubix-high-column(square, col) = {
+        rubix-high(%square@[1], %col@[1]) rubix-high(%square@[2], %col@[2]) rubix-high(%square@[3], %col@[3])
+    }
+    #rubix-low-column(square, col) = {
+        rubix-low(%square@[1], %col@[1]) rubix-low(%square@[2], %col@[2]) rubix-low(%square@[3], %col@[3])
+    }
+    #rubix-with-green(c, f) = {
+        rubix-high-column(%c@[1], %f@[1]) rubix-high-column(%c@[2], %f@[2]) rubix-high-column(%c@[3], %f@[3])
+    }
+    #rubix-with-blue(c, f) = {
+        rubix-low-column(%c@[1], %f@[1]) rubix-low-column(%c@[2], %f@[2]) rubix-low-column(%c@[3], %f@[3])
+    }
+
+    // Clockwise is viewed from outside the named face. The face rows and
+    // columns above span +Z on red/orange, -Y on white/yellow and +X on green/blue.
+
+    #rubix-turn-blue(cube, first, last, fromX, fromY, fromZ) =
+        rubix-with-blue(%cube, rubix-quarter-face(rubix-blue-face(%cube), %first, %last, %fromX, %fromY, %fromZ))
+    #rubix-blue-clockwise() =
+        %?=rubix-turn-blue(%tprev, 1, 3, rubix-pos-x, rubix-neg-z, rubix-pos-y)
+    #rubix-blue-counterclockwise() =
+        %?=rubix-turn-blue(%tprev, 3, 1, rubix-pos-x, rubix-pos-z, rubix-neg-y)
+
+    #rubix-turn-green(cube, first, last, fromX, fromY, fromZ) =
+        rubix-with-green(%cube, rubix-quarter-face(rubix-green-face(%cube), %first, %last, %fromX, %fromY, %fromZ))
+    #rubix-green-clockwise() =
+        %?=rubix-turn-green(%tprev, 3, 1, rubix-pos-x, rubix-pos-z, rubix-neg-y)
+    #rubix-green-counterclockwise() =
+        %?=rubix-turn-green(%tprev, 1, 3, rubix-pos-x, rubix-neg-z, rubix-pos-y)
+
+    #rubix-turn-yellow(cube, first, last, fromX, fromY, fromZ) =
+        rubix-with-yellow(%cube, rubix-quarter-face(rubix-yellow-face(%cube), %first, %last, %fromX, %fromY, %fromZ))
+    #rubix-yellow-clockwise() =
+        %?=rubix-turn-yellow(%tprev, 3, 1, rubix-pos-z, rubix-pos-y, rubix-neg-x)
+    #rubix-yellow-counterclockwise() =
+        %?=rubix-turn-yellow(%tprev, 1, 3, rubix-neg-z, rubix-pos-y, rubix-pos-x)
+
+    #rubix-turn-white(cube, first, last, fromX, fromY, fromZ) =
+        rubix-with-white(%cube, rubix-quarter-face(rubix-white-face(%cube), %first, %last, %fromX, %fromY, %fromZ))
+    #rubix-white-clockwise() =
+        %?=rubix-turn-white(%tprev, 1, 3, rubix-neg-z, rubix-pos-y, rubix-pos-x)
+    #rubix-white-counterclockwise() =
+        %?=rubix-turn-white(%tprev, 3, 1, rubix-pos-z, rubix-pos-y, rubix-neg-x)
+
+    #rubix-turn-orange(cube, first, last, fromX, fromY, fromZ) =
+        rubix-with-orange(%cube, rubix-quarter-face(rubix-orange-face(%cube), %first, %last, %fromX, %fromY, %fromZ))
+    #rubix-orange-clockwise() =
+        %?=rubix-turn-orange(%tprev, 1, 3, rubix-neg-y, rubix-pos-x, rubix-pos-z)
+    #rubix-orange-counterclockwise() =
+        %?=rubix-turn-orange(%tprev, 3, 1, rubix-pos-y, rubix-neg-x, rubix-pos-z)
+
+    #rubix-turn-red(cube, first, last, fromX, fromY, fromZ) =
+        rubix-with-red(%cube, rubix-quarter-face(rubix-red-face(%cube), %first, %last, %fromX, %fromY, %fromZ))
+    #rubix-red-clockwise() =
+        %?=rubix-turn-red(%tprev, 3, 1, rubix-pos-y, rubix-neg-x, rubix-pos-z)
+    #rubix-red-counterclockwise() =
+        %?=rubix-turn-red(%tprev, 1, 3, rubix-neg-y, rubix-pos-x, rubix-pos-z)
+
+    // Slipstream scene description. Cubies are selected by typed color descriptions.
+    // Each time item contains all simultaneous parts. No cubie has an intrinsic index.
+    // Cube axes: +X green, -X blue, +Y white, -Y yellow, +Z red, -Z orange.
+    // Face-local slots reference the same physical cubies from different frames.
     #front-color = #color
     #top-color = #color
     #side-color = #color

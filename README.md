@@ -103,10 +103,35 @@ with no cursor/display errors and normal shutdown. The existing open-source
 span-alignment diagnostic remains. This is consumer regression coverage, not
 astronomy execution certification.
 
-## Face-based Rubix model under construction
+## Discrete Rubix cube (level 1)
 
-`public/Things/rubixFaces.pr` is the new model. `Things.pr` still loads the
-working `rubixCube.pr`; switching Slipstream is a later integration step.
+`public/Things/rubixCube.pr` defines the 26 cubies in a solved state and both
+quarter-turns of each face. A state places each cubie at the intersection of
+three layers. The central intersection is empty. A cubie's painted surfaces
+stay in its own frame, and its signed body axes give its orientation in the cube.
+
+For example, turn red clockwise and then white counterclockwise:
+
+```proteus
+rubix-level-one({T solved-rubix-level-one rubix-red-clockwise() rubix-white-counterclockwise()})
+#turns=%ctx.rubix-level-one
+rubix-green-face(%turns@[2])@[3]@[3].surfaces
+```
+
+The final line reads the red–white–green corner through the green face just
+after the red turn. Its cubie carries blue, white, and red. The same corner is
+visible through `rubix-white-face(%turns@[2])@[3]@[3]` and
+`rubix-red-face(%turns@[2])@[3]@[3]`. Each face reads the same spatial state.
+Clockwise is viewed from outside the named face.
+
+Run `python3 tests/check_rubix_level_one.py` from World with a built sibling
+Proteus checkout. The check runs the model in TestProteus and compares all
+cubies with integer rotation geometry, including the views from adjacent faces.
+Slipstream's scene uses the existing `rubix-cube` entry point.
+
+## Earlier face-model prototype
+
+`public/Things/rubixFaces.pr` contains a separate prototype.
 
 A `rubix-cube` contains an immutable `cubies` inventory and a `history` T-list.
 Each `rubix-state` has 26 spatial slots and six face views of those same slots.
