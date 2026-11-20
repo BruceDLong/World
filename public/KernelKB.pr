@@ -4,6 +4,9 @@
 
 {
     #rat = *_+_  // Rational number; retain the existing numeric model.
+    // Endpoints are ordered coordinates. Subdivision count and density stay unknown.
+    #rat-closed(lo,hi) = ..(%lo %hi)
+    #proportion = (rat-closed(0,1))
     #reel = #rat  // Compatibility spelling for existing models.
 
     // -----------------------------
