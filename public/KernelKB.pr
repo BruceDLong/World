@@ -7,6 +7,22 @@
     // Endpoints are ordered coordinates. Subdivision count and density stay unknown.
     #rat-closed(lo,hi) = ..(%lo %hi)
     #proportion = (rat-closed(0,1))
+    // One factor describes every admissible positive subdivision count.
+    // Coordinates are in turns and may be unwrapped. No N is selected.
+    #shared-scale(readings) = {multiple-of:(.common-denominator %readings)}
+    #subdivision-count(n) = (.positive-multiple %n 1)
+    // 1/factor carries every earlier divisibility requirement into the next observation.
+    #refine-scale(scale,reading) = {multiple-of:(.common-denominator {**(1 /(subdivision-count(%scale.multiple-of))+0) %reading})}
+    #scale-density(scale,n) = (.positive-multiple %n %scale.multiple-of)
+    #scale-width(scale,n) = **(1 /(scale-density(%scale,%n))+0)
+    // If N = m * multiple-of, the tick is m * tick-coefficient.
+    #tick-coefficient(scale,turn) = ++((.affine (proportion == %turn) (subdivision-count(%scale.multiple-of)) 0) *1+0)
+    #tick-at(scale,n,turn) = ++((.affine (proportion == %turn) (scale-density(%scale,%n)) 0) *1+0)
+    #turn-at-tick(scale,n,k) = (..(0 1) == (.affine (++((.affine %k 1 0) *1+0)) (scale-width(%scale,%n)) 0))
+    #turn-degrees(turn) = (.affine %turn 360 0)
+    #cyclic-coordinate(value,period) = (.mod %value %period)
+    // The signed span is the change in turns over one complete segment.
+    #sample-turn(segment,progress) = (.affine (proportion == %progress) %segment.span %segment.start)
     #reel = #rat  // Compatibility spelling for existing models.
 
     // -----------------------------
