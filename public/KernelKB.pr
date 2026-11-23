@@ -23,6 +23,24 @@
     #cyclic-coordinate(value,period) = (.mod %value %period)
     // The signed span is the change in turns over one complete segment.
     #sample-turn(segment,progress) = (.affine (proportion == %progress) %segment.span %segment.start)
+    // Canonical unsigned encoding. Read a whole state in the logical extent.
+    #whole-state(states,code) = (*(subdivision-count(%states))+_ ==: ++((.affine %code 1 0) *1+0))
+    #padded-state(states,storage,value) = ++(
+        (*(subdivision-count(%states))+_ ==: (.affine %value 1 0))
+        *(subdivision-count((.affine %states -1 (.affine %storage 1 1))))+0
+    )
+
+    // Quantization cells include their lower boundary and exclude their upper boundary.
+    #reading-bin(lower,width) = **(/(**(1 /(%width)+0))+_ +((.affine %lower 1 0)))
+    #sample-cell(n,k) = (reading-bin(
+        **((.affine (whole-state(%n,%k)) 1 0) /(subdivision-count(%n))+0),
+        **(1 /(subdivision-count(%n))+0)
+    ))
+    #floor-value(x) = **((.affine %x 1 0) -((.mod %x 1)))
+    #sample-code(n,x) = *(subdivision-count(%n))+(floor-value((.affine (*1+_ ==: %x) (subdivision-count(%n)) 0)))
+    #rounded-reading(value,quantum) = (reading-bin((.affine %quantum -1/2 %value),%quantum))
+    #reading-with-error(value,radius) = ..((.affine %radius -1 %value) (.affine %radius 1 %value))
+    #reading-difference(x,y) = (.affine %y -1 %x)
     #reel = #rat  // Compatibility spelling for existing models.
 
     // -----------------------------
