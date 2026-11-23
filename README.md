@@ -7,6 +7,9 @@ by both Proteus and Slipstream. The model sources and related assets live in
 Collection-local prerequisite definitions may still use the `Foundation.pr`
 name, as in `public/Informatics/Foundation.pr`.
 
+For bounded rational types, shared tick grids, T-list sampling, storage padding,
+and measurement precision, see [Modeling rational coordinates and T-lists](analog-modeling.md).
+
 ## Checkout layout
 
 Keep the repositories as siblings:
