@@ -217,9 +217,17 @@ The fixed geometry's lengths and Z rotations are precomputed finite decimal pres
 
 The fork is a child of the bicycle at the lower head-tube junction; its wheel is another child, with an independent wheel phase. The second steering setting represents the exact pair {15/17 8/17} by its approximate radian angle (0.489957326254). The steered render changes the steering setting and front wheel phase, leaving the rear wheel unchanged. Exact mounted-child and axial-point-y probes independently verified the steering basis, fixed hub on the joint axis and quarter-turn marker position.
 
-All four views returned PNG files without render diagnostics on the updated live CLIP. The images are illustrative, not a detailed or dynamically simulated bicycle. The wheel rim and simple spokes are tubes; fork geometry and steering axis are simplified. No pedals, seat, handlebar, drivetrain, tire contact, joint limits, or persistent assembly-history constraints are yet modeled. A typed primitive constructor and named subassembly resolved the earlier presentation difficulty; this does not prove that every unresolved assembly has been repaired.
+All four views returned PNG files without render diagnostics on the updated live CLIP. The images are illustrative, not a detailed or dynamically simulated bicycle. The wheel rim and simple spokes are tubes; fork geometry and steering axis are simplified. The original skeleton omitted pedals, seat, handlebars and drivetrain. Later examples add the drivetrain and brakes; the shared skeleton now also includes the seat and handlebars. Tire contact geometry, joint limits and persistent assembly-history constraints remain incomplete. A typed primitive constructor and named subassembly resolved the earlier presentation difficulty; this does not prove that every unresolved assembly has been repaired.
 
 C09 extends this skeleton with the crank, rear sprocket and ideal chain travel correspondence from C04. Keep operational engagement distinct from structural assembly. A future renderer-side endpoint adapter can remove the need for the hand-supplied display angles and lengths.
+
+### Add fixed and steering-mounted accessories
+
+The saddle and seatpost are described by `prototype-seat(p)`, anchored at the third frame junction. The post follows the seat tube's direction, from local {0 0 0} to {-0.14 0.4 0}. The saddle's attachment is that same endpoint. The saddle surface is a temporary two-disc approximation made from short, thick-walled tubes.
+
+The handlebars are a part of `prototype-fork`, attached at the steerer endpoint {0 0.48 0} in the fork frame. The riser, stem, crossbar and grips have local placements. They inherit the fork's steering transform; do not give the handlebars their own independent steering phase. The seat remains in the bicycle frame.
+
+The updated skeleton's straight and steered views, the drivetrain quarter-turn view, and the braking stopped view all rendered without diagnostics. The seat and handlebars are included in all three example assemblies. Seat adjustment, flexible or contoured saddle shapes, controls and their physical interactions remain future work.
 
 ## C09 — Describe pedaling and coasting
 
