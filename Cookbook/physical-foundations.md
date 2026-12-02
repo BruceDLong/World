@@ -154,8 +154,39 @@ For an endpoint-defined tube, the eventual presentation adapter should read the 
 
 No rendering changes are made in this draft. General direction/length inference, arbitrary rotation and attachment to a cubie's frame are still future work; the engine's nonlinear inference is not certified.
 
+## C06 — Attach parts and rotate about a shared axis
+
+An attachment relates a point a in the child's frame to a point o in its parent's frame. For a child point p, the corresponding parent point is q = o + B(p − a), where B maps child-frame displacements to the parent frame. Apply the same anchor and basis to every point on a rigid part; the caller supplies a proper orthonormal basis.
+
+```proteus
+attachment-point({3 4 0},{{1 0 0} {0 1 0} {0 0 1}},
+    {1 0 0},{2 0 0},{_ _ _})
+```
+
+The outer point is {4 4 0}. Supply that outer point and leave the child point unknown to recover {2 0 0}.
+
+A hinge is expressed in a joint-aligned frame, with +Y along the hinge axis. Its rotation is characterized by a pair c,s with c²+s²=1. The pair is a rational representation of cosine and sine, not an angle in radians. With c=0 and s=1, positive quarter rotation takes +X to −Z.
+
+```proteus
+hinge-point-y({2 3 4},0,1,{1 0 0},{_ _ _})
+```
+
+The outer point is {2 3 3}. Reversing known and unknown points recovers the original location. Points on the axis are unchanged relative to the joint origin. A nonunit pair (1,1) or an incompatible outer point rejects. The examples use supplied phases; general unknown phase inference is not certified.
+
+`quarter-phase-pair(1)` returns {0 1}. Use whole-state to establish the four-state ordinal; invalid indexing may stay partial, so do not interpret a partial result as valid. Keep signed/unwrapped travel separate. `axial-point-y` calculates the forward point reading for a known phase. Its norm is not checked independently; use `hinge-point-y` to assert that constraint. The separate forward view is useful because projecting an unknown member before resolving the enclosing constraint model can leave that reading partial.
+
+For another hinge orientation, compose its joint-local rotation with frame-placement. A joint can be assembled with its phase unknown. The above relations describe a point on an aligned hinge, not yet a complete bearing, contact, attachment lifetime, or arbitrary-axis solver.
+
+### Render a phase-dependent assembly
+
+[hinge-render.pr](../examples/physical/hinge-render.pr) is a private-upload example using the existing live `rubix-cube-spindle` model. Its single phase infon determines both the cap's rotation and a red marker's coordinates. Load it over the draft kernel and render `%hinge-generated-zero` and `%hinge-generated-quarter`. Both rendered successfully in CLIP 0.11. They are bound individuals, so use % rather than #. The red tube is an off-axis visualization witness, not a physical part of the spindle.
+
+The installed spindle model is newer than the GitHub World sources inspected for this draft. Check that those definitions have been synced before reproducing the render from a repository-only checkout. The numeric attachment examples do not require that spindle model. A computed whole-state conversion passed into the spindle remained partial; passing the original sized phase worked. No engine change was made.
+
 ## Verification and next work
 
 The numeric placement, squared length, frame closure, six tip positions, quarter-turn witness, transmission forward/backward inference and contradiction/partial cases were exercised with the new definitions supplied inline to live CLIP with the installed kernel loaded (engine 0.8, CLIP 0.9, build Dec 2 2026 04:26:02). This is not a full bootstrap, test-suite or Slipstream render verification of the draft branch.
 
 Use existing CLIP and the World/Proteus test harness to verify the branch after checkout. Next implement the renderer-side endpoint tube adapter (the geometry models and examples are now in C05), compose frame placements with persistent references and T-lists, and model structural/kinematic/operational relationships independently. Test shared references, closure, assembled/disassembled descriptions, and renderer regressions. Defer general joint solvers, arbitrary rotations, nonlinear dynamics, units and normal-mode discovery until their modeling needs become concrete. The prior named-record arithmetic probe returned unsupported; use the tested ordered layouts for now, without changing the engine.
+
+Update (Dec 2): The complete draft KernelKB.pr was also successfully loaded as a replacement in a private CLIP snapshot with the installed imports pinned. The final attachment definitions were tested in that replacement before commit. Tube geometry, placement, zero-length rejection and the installed Rubix core query succeeded. This validates the replacement kernel with the installed imports, not the full repository-only bootstrap or Slipstream regression suite.
