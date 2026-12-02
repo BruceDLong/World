@@ -147,6 +147,44 @@
     // k is supplied by the connection model; inverse requires nonzero k.
     // This relation asserts neither engagement nor any physical attachment.
     #travel-coupling(a,b,k)={%a %b **((.affine %a %k 0) -(%b))=0}
+
+    // Straight segments and circular hollow tubes in an orthonormal frame.
+    // Endpoints are actual descriptions of the same connection points.
+    #segment-midpoint(a,b) = {
+        (.affine **(%a@[1] +(%b@[1])) 1/2 0)
+        (.affine **(%a@[2] +(%b@[2])) 1/2 0)
+        (.affine **(%a@[3] +(%b@[3])) 1/2 0)
+    }
+    // Progress is a closed proportion; endpoints are included.
+    #segment-point(a,b,t) = {
+        (.affine (proportion == %t) **(%b@[1] -(%a@[1])) %a@[1])
+        (.affine (proportion == %t) **(%b@[2] -(%a@[2])) %a@[2])
+        (.affine (proportion == %t) **(%b@[3] -(%a@[3])) %a@[3])
+    }
+
+    // d is outside diameter, g is radial wall thickness, in endpoint units.
+    // This structural description may be incomplete; apply valid-tube to check.
+    #tube-between(a,b,d,g)={%a %b %d %g}
+    #tube-bore(d,g)=(.affine %g -2 %d)
+    // Ordered derived view: midpoint, axis displacement, squared length,
+    // outside diameter, wall thickness, inside diameter. No Euler angles or
+    // normalized axis are required. Do not store these as independent readings.
+    #tube-geometry(t)={
+        segment-midpoint(%t@[1],%t@[2])
+        physical-offset(%t@[1],%t@[2])
+        separation-squared(%t@[1],%t@[2])
+        %t@[3] %t@[4] tube-bore(%t@[3],%t@[4])
+    }
+    // A reciprocal radix requires a positive divisor; its value is a witness,
+    // not an additional physical property. Unknown values can remain partial.
+    #positive-reciprocal(x)=**(1 /(%x)+0)
+    #valid-tube(t)={
+        %t
+        positive-reciprocal(separation-squared(%t@[1],%t@[2]))
+        positive-reciprocal(%t@[4])
+        positive-reciprocal(tube-bore(%t@[3],%t@[4]))
+    }
+
     // End physical foundations (draft)
 
 %INSERT /Languages/Languages.pr
