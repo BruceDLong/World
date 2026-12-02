@@ -181,12 +181,50 @@ For another hinge orientation, compose its joint-local rotation with frame-place
 
 [hinge-render.pr](../examples/physical/hinge-render.pr) is a private-upload example using the existing live `rubix-cube-spindle` model. Its single phase infon determines both the cap's rotation and a red marker's coordinates. Load it over the draft kernel and render `%hinge-generated-zero` and `%hinge-generated-quarter`. Both rendered successfully in CLIP 0.11. They are bound individuals, so use % rather than #. The red tube is an off-axis visualization witness, not a physical part of the spindle.
 
-The installed spindle model is newer than the GitHub World sources inspected for this draft. Check that those definitions have been synced before reproducing the render from a repository-only checkout. The numeric attachment examples do not require that spindle model. A computed whole-state conversion passed into the spindle remained partial; passing the original sized phase worked. No engine change was made.
+The installed spindle model is newer than the GitHub World sources inspected for this draft. Check that those definitions have been synced before reproducing the render from a repository-only checkout. The numeric attachment examples do not require that spindle model. A computed whole-state conversion originally left the spindle unresolved; the Dec 2 08:24:33 engine rebuild fixed that regression and both computed-phase render witnesses returned PNGs. The unspecified color fields still leave the standalone evaluation partial.
+
+## C07 — Compose attachment frames
+
+A spatial frame is an ordered pair `{origin basis-rows}`. `frame-compose(a,b,c)` asserts c = a b; it can relate any of the three frames given two suitable established frames. `placed-frame(a,b)` is a forward view of the composition, and `inverse-rigid-frame(a)` takes the inverse when the basis is orthonormal. Supply proper rigid frames; these operations do not independently validate arbitrary input bases.
+
+```proteus
+mounted-child(
+    {{0 0 0} {{1 0 0} {0 1 0} {0 0 1}}},
+    {{0 2 0} {{1 0 0} {0 1 0} {0 0 1}}},
+    {{1 0 0} {{1 0 0} {0 1 0} {0 0 1}}},
+    0,1
+)
+```
+
+The child origin is {0 2 1}, and its basis rows are {{0 0 1} {0 1 0} {-1 0 0}}. The child attachment need not be at the child's origin. The relationship is C = P A R B^-1, with A and B the parent and child attachment frames, and R the joint-local axial rotation.
+
+`hinge-frames(a,b,c,s)` requires the two already-proper frames, expressed in a common reference, to share an origin and Y axis, with the phase pair c,s on the unit circle. The phase can be inferred from two known compatible frames. An incompatible axis or origin rejects. The relation alone does not establish persistent participant identity or contact mechanics.
+
+On the rebuilt engine (Dec 2, 08:24:33, CLIP 0.11, Proteus commit ce618ce), the nested two-joint and four-joint numeric placement tests completed; the unknown-phase norm check and the minimal two-state correspondence regression passed. Direct projection of an unresolved application still remained partial in one probe, although the enclosing-model projection worked.
+
+## C08 — Render an articulated bicycle skeleton
+
+See [bicycle-skeleton.pr](../examples/physical/bicycle-skeleton.pr). Load this document over the private replacement draft kernel. The four bound individuals can be rendered by reference:
+
+- `%bike-frame-view`
+- `%bike-wheel-view`
+- `%bike-straight-view`
+- `%bike-steered-view`
+
+The exact frame geometry uses five shared junctions (rear axle, bottom bracket, seat junction, lower head-tube junction, upper head-tube junction). The six tubes reference those junctions. The rendered frame uses a typed tube adapter whose origin is the starting endpoint and whose axis is +Y before the specified rotation. Inspection of the initial wheel render showed that the current CLIP tube extends from its local origin, not symmetrically about it.
+
+The fixed geometry's lengths and Z rotations are precomputed finite decimal presentation readings. If the junctions change, regenerate those readings from the endpoints; this is not a general endpoint-to-renderer converter. The exact endpoint model does not depend on the approximate angles. The example's display-tube and planar-segment helpers remain local to the example.
+
+The fork is a child of the bicycle at the lower head-tube junction; its wheel is another child, with an independent wheel phase. The second steering setting represents the exact pair {15/17 8/17} by its approximate radian angle (0.489957326254). The steered render changes the steering setting and front wheel phase, leaving the rear wheel unchanged. Exact mounted-child and axial-point-y probes independently verified the steering basis, fixed hub on the joint axis and quarter-turn marker position.
+
+All four views returned PNG files without render diagnostics on the updated live CLIP. The images are illustrative, not a detailed or dynamically simulated bicycle. The wheel rim and simple spokes are tubes; fork geometry and steering axis are simplified. No pedals, seat, handlebar, drivetrain, tire contact, joint limits, or persistent assembly-history constraints are yet modeled. A typed primitive constructor and named subassembly resolved the earlier presentation difficulty; this does not prove that every unresolved assembly has been repaired.
+
+The next step is to establish the attachment descriptions of the crank and rear wheel and apply the chain travel correspondence from C04. Keep operational engagement distinct from structural assembly. A future renderer-side endpoint adapter can remove the need for the hand-supplied display angles and lengths.
 
 ## Verification and next work
 
 The numeric placement, squared length, frame closure, six tip positions, quarter-turn witness, transmission forward/backward inference and contradiction/partial cases were exercised with the new definitions supplied inline to live CLIP with the installed kernel loaded (engine 0.8, CLIP 0.9, build Dec 2 2026 04:26:02). This is not a full bootstrap, test-suite or Slipstream render verification of the draft branch.
 
-Use existing CLIP and the World/Proteus test harness to verify the branch after checkout. Next implement the renderer-side endpoint tube adapter (the geometry models and examples are now in C05), compose frame placements with persistent references and T-lists, and model structural/kinematic/operational relationships independently. Test shared references, closure, assembled/disassembled descriptions, and renderer regressions. Defer general joint solvers, arbitrary rotations, nonlinear dynamics, units and normal-mode discovery until their modeling needs become concrete. The prior named-record arithmetic probe returned unsupported; use the tested ordered layouts for now, without changing the engine.
+Use existing CLIP and the World/Proteus test harness to verify the branch after checkout. Next generalize the renderer-side endpoint tube adapter (C08 demonstrates the fixed-geometry presentation), compose frame placements with persistent references and T-lists, and model structural/kinematic/operational relationships independently. Test shared references, closure, assembled/disassembled descriptions, and renderer regressions. Defer general joint solvers, arbitrary rotations, nonlinear dynamics, units and normal-mode discovery until their modeling needs become concrete. The prior named-record arithmetic probe returned unsupported; use the tested ordered layouts for now, without changing the engine.
 
 Update (Dec 2): The complete draft KernelKB.pr was also successfully loaded as a replacement in a private CLIP snapshot with the installed imports pinned. The final attachment definitions were tested in that replacement before commit. Tube geometry, placement, zero-length rejection and the installed Rubix core query succeeded. This validates the replacement kernel with the installed imports, not the full repository-only bootstrap or Slipstream regression suite.
