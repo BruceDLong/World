@@ -1,0 +1,71 @@
+// Experiments in alternate descriptions of motion and internal energy.
+// Unit particle masses and unit time step. All 1D coordinates are displacements
+// from equilibrium. The "contact" spring is bilateral, not a collision law.
+// Internal vibration is not by itself thermodynamic heat.
+{
+ #mean-velocity(s)=(.affine **(%s@[3] +(%s@[4])) 1/2 0)
+ #relative-velocity(s)=**(%s@[4] -(%s@[3]))
+ #collective-energy(s)=(.affine mean-velocity(%s) mean-velocity(%s) 0)
+ #internal-kinetic(s)=(.affine (.affine relative-velocity(%s) relative-velocity(%s) 0) 1/4 0)
+ #elastic-energy(s,k)=(.affine (.affine **(%s@[2] -(%s@[1])) **(%s@[2] -(%s@[1])) 0) (.affine %k 1/2 0) 0)
+ #internal-energy(s,k)=**(internal-kinetic(%s) +(elastic-energy(%s,%k)))
+ #material-energy(s,k)=**(collective-energy(%s) +(internal-energy(%s,%k)))
+ // Material state s={x1 x2 v1 v2}.
+ // j={impulse on first particle from outside, spring impulse on first particle}.
+ #material-step(a,b,j,k)={
+   %a %b %j
+   **(%b@[1] -(%a@[1]) -((.affine **(%a@[3] +(%b@[3])) 1/2 0)))=0
+   **(%b@[2] -(%a@[2]) -((.affine **(%a@[4] +(%b@[4])) 1/2 0)))=0
+   **(%b@[3] -(%a@[3]) -(%j@[1]) -(%j@[2]))=0
+   **(%b@[4] -(%a@[4]) +(%j@[2]))=0
+   **(%j@[2] -((.affine **(%a@[2] -(%a@[1]) +(%b@[2]) -(%b@[1])) (.affine %k 1/2 0) 0)))=0
+ }
+ // The third mass has state w={x v}. Its coupling spring transfers equal and
+ // opposite impulses. c and k are supplied positive spring constants.
+ #contact-step(w,z,a,b,j,k,c)={
+   %w %z %a %b %j
+   material-step(%a,%b,%j,%k)
+   **(%z@[1] -(%w@[1]) -((.affine **(%w@[2] +(%z@[2])) 1/2 0)))=0
+   **(%z@[2] -(%w@[2]) +(%j@[1]))=0
+   **(%j@[1] +((.affine **(%a@[1] -(%w@[1]) +(%b@[1]) -(%z@[1])) (.affine %c 1/2 0) 0)))=0
+ }
+ #contact-energy(w,s,k,c)=**(
+   (.affine (.affine %w@[2] %w@[2] 0) 1/2 0)
+   +(material-energy(%s,%k))
+   +((.affine (.affine **(%s@[1] -(%w@[1])) **(%s@[1] -(%w@[1])) 0) (.affine %c 1/2 0) 0))
+ )
+ #contact-two(w,z,y,a,b,c,j,l)={
+   %w %z %y %a %b %c %j %l
+   contact-step(%w,%z,%a,%b,%j,1,1)
+   contact-step(%z,%y,%b,%c,%l,1,1)
+ }
+ // Planar four unit masses at {1 0}, {0 1}, {-1 0}, {0 -1}.
+ // v is the ordered list of their velocities. This is an instantaneous
+ // decomposition, not a constraint that all four form a rigid body.
+ #mean4(v,i)=(.affine **(%v@[1]@[%i] +(%v@[2]@[%i]) +(%v@[3]@[%i]) +(%v@[4]@[%i])) 1/4 0)
+ #spin4(v)=(.affine **(%v@[1]@[2] -(%v@[2]@[1]) -(%v@[3]@[2]) +(%v@[4]@[1])) 1/4 0)
+ #residual2(v,x,y)={
+   **(%v@[1] -(%x))
+   **(%v@[2] -(%y))
+ }
+ #planar-residual(v,ux,uy,w)={
+   residual2(%v@[1],%ux,**(%uy +(%w)))
+   residual2(%v@[2],**(%ux -(%w)),%uy)
+   residual2(%v@[3],%ux,**(%uy -(%w)))
+   residual2(%v@[4],**(%ux +(%w)),%uy)
+ }
+ #norm2d(v)=**((.affine %v@[1] %v@[1] 0) +((.affine %v@[2] %v@[2] 0)))
+ #sum-kin4(v)=(.affine **(norm2d(%v@[1]) +(norm2d(%v@[2])) +(norm2d(%v@[3])) +(norm2d(%v@[4]))) 1/2 0)
+ #planar-split(v)={
+   {mean4(%v,1) mean4(%v,2)}
+   spin4(%v)
+   planar-residual(%v,mean4(%v,1),mean4(%v,2),spin4(%v))
+ }
+ // Return translation, rotation, residual kinetic energy, total kinetic energy.
+ #planar-energy(v)={
+   (.affine norm2d({mean4(%v,1) mean4(%v,2)}) 2 0)
+   (.affine (.affine spin4(%v) spin4(%v) 0) 2 0)
+   sum-kin4(planar-residual(%v,mean4(%v,1),mean4(%v,2),spin4(%v)))
+   sum-kin4(%v)
+ }
+}
