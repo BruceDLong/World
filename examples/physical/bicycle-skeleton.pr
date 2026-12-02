@@ -1,0 +1,74 @@
+// Illustrative bicycle skeleton: X forward, Y up, Z lateral.
+// Exact endpoints are geometry; approximate length/angle literals are display adapters.
+// The renderer's tubes start at their local origin and extend along +Y.
+{
+#display-tube(p,r,l,d,g,tint)=tube:{
+    thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},
+           orientation:{xRot:(%r@[1]),yRot:(%r@[2]),zRot:(%r@[3])}},
+    length:(%l),diameter:(%d),gauge:(%g),color=(%tint)
+}
+#display-planar-segment(t,l,rz,tint)=display-tube(%t@[1],{0 0 %rz},%l,%t@[3],%t@[4],%tint)
+#prototype-junctions={{-1.3 0 0} {-0.1 0.1 0} {-0.45 1.1 0} {1.3 0.8 0} {1.3 1.3 0}}
+#prototype-frame-geometry(j)={
+    %j
+    tube-between(%j@[1],%j@[2],0.115,0.018)
+    tube-between(%j@[1],%j@[3],0.1,0.018)
+    tube-between(%j@[2],%j@[3],0.13,0.023)
+    tube-between(%j@[2],%j@[4],0.14,0.024)
+    tube-between(%j@[3],%j@[5],0.11,0.02)
+    tube-between(%j@[4],%j@[5],0.19,0.025)
+}
+#prototype-frame(g)={
+    thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
+    parts:{
+        display-planar-segment(%g@[2],1.20415945788,-1.48765509491,green)
+        display-planar-segment(%g@[3],1.39014387745,-0.65788860518,green)
+        display-planar-segment(%g@[4],1.05948100502,0.33667481939,green)
+        display-planar-segment(%g@[5],1.56524758425,-1.10714871779,green)
+        display-planar-segment(%g@[6],1.76139149538,-1.45700431965,green)
+        display-planar-segment(%g@[7],0.50000000000,0.00000000000,green)
+    }
+}
+#prototype-rotor(ph)={
+    thing:{location:{xLoc:0,yLoc:0,zLoc:0},
+           orientation:{xRot:0,yRot:(quarter-turn-radians@[**((.affine %ph 1 0) +1)]),zRot:0}},
+    parts:{
+        display-tube({0 -0.065 0},{0 0 0},0.13,1.3,0.085,gray)
+        display-tube({0 -0.18 0},{0 0 0},0.36,0.16,0.025,blue)
+        display-tube({0 0 0},{0 0 -1.57079632679},0.565,0.035,0.006,red)
+        display-tube({0 0 0},{0 0 1.57079632679},0.565,0.035,0.006,gray)
+        display-tube({0 0 -0.565},{1.57079632679 0 0},1.13,0.035,0.006,gray)
+    }
+}
+#prototype-wheel-mount(p,ph)={
+    thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},
+           orientation:{xRot:1.57079632679,yRot:0,zRot:0}},
+    parts:{prototype-rotor(%ph)}
+}
+// Two illustrative steering settings; not a full continuous steering model.
+// The second angle presents the exact rational phase pair {15/17 8/17}.
+#prototype-steering-angles={0 0.489957326254}
+#prototype-fork(p,k,ph)={
+    thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},
+           orientation:{xRot:0,yRot:(prototype-steering-angles@[**(%k +1)]),zRot:0}},
+    parts:{
+        display-tube({0 -0.8 0.18},{0 0 0},0.8,0.10,0.018,blue)
+        display-tube({0 -0.8 -0.18},{0 0 0},0.8,0.10,0.018,blue)
+        display-tube({0 0 -0.215},{1.57079632679 0 0},0.43,0.14,0.024,blue)
+        display-tube({0 0 0},{0 0 0},0.48,0.11,0.018,blue)
+        prototype-wheel-mount({0 -0.8 0},%ph)
+    }
+}
+#prototype-bike(j,k,front,rear)={
+    thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
+    parts:{
+        prototype-frame(prototype-frame-geometry(%j))
+        prototype-fork(%j@[4],%k,%front)
+        prototype-wheel-mount(%j@[1],%rear)
+    }
+}
+#bike-frame-view=prototype-frame(prototype-frame-geometry(prototype-junctions))
+#bike-wheel-view=prototype-rotor(*4+0)
+#bike-straight-view=prototype-bike(prototype-junctions,0,*4+0,*4+0)
+#bike-steered-view=prototype-bike(prototype-junctions,1,*4+1,*4+0)
+}
