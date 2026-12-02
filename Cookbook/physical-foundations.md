@@ -253,7 +253,43 @@ Render %drive-start and %drive-quarter. These individuals are the same body-fram
 
 Both renders returned PNGs without diagnostics in CLIP 0.11 (Dec 2 build 08:24:33). The crank, pedals, rear sprocket, and two chain runs use existing tubes. Disc-like tubes are temporary visual stand-ins for capped cylinders: the inherited cylinder definition still fails with "Embedded member needs a closed list" in the tested context. No renderer or engine edits were made. The chain runs are approximate external tangents for the fixed frame; there are no wrapped link meshes, actual tooth contact, tension, friction, or freewheel dynamics. The images show body-relative configurations, not absolute road displacement.
 
-The next operational extensions are braking, actual freewheel engagement conditions, and rolling with steering. Keep energy transfer and the time/dynamics model separate from these ideal kinematic correspondences. General shape rendering can wait until the shape vocabulary is clearer.
+C10 adds a first ideal braking model. Remaining operational extensions include actual freewheel engagement conditions and rolling with steering. Keep energy transfer and the time/dynamics model separate from these ideal kinematic correspondences. General shape rendering can wait until the shape vocabulary is clearer.
+
+## C10 — Braking and thermal-energy transfer
+
+Load [bicycle-braking.pr](../examples/physical/bicycle-braking.pr) after the draft kernel, bicycle-skeleton.pr and bicycle-drivetrain.pr. This example uses a reduced, ideal forward-rolling model with effective mass M (including wheel rotational inertia), no driving, no other losses, no tire slip, and no cooling. The brake-track/road travel ratio r is supplied by the geometry/calibration, and f is a positive, constant sliding friction force at the brake track. Road contact supplies the external longitudinal impulse; the brake itself is an internal interaction between rotor and caliper.
+
+The S-state has readings {road-position speed accumulated-brake-heat}. Each interval describes {road-travel brake-track-slip heat-transfer}. The interval law is M(v1-v0)=-r*f*dt, x1-x0=dt*(v0+v1)/2, slip=r*road-travel, heat=f*slip. Accumulated brake heat increases by that transfer. These relations imply exactly that kinetic energy M*v^2/2 plus accumulated thermal energy stays constant over admissible intervals.
+
+```proteus
+braking-step({0 3 0},{_ _ _},{_ _ _},2,2,1/4,4)
+```
+
+The next state is {5 2 5}, and the interval {5 5/4 5}. Supplying only the final state with the same constants recovers the initial state. An incompatible heat reading rejects. The effective mass and units are illustrative, not realistic bicycle dimensions or engineering specifications.
+
+```proteus
+braking-history(
+    {T {0 3 0} {%? %? %?} {%? %? %?} {%? %? %?}},
+    {T {_ _ _} {_ _ _} {_ _ _}}
+)
+```
+
+The returned history has readings {T {0 3 0} {5 2 5} {8 1 8} {9 0 9}}, and the three interval readings are {T {5 5/4 5} {3 3/4 3} {1 1/4 1}}. Use explicit %? in the changing state fields to withhold temporal retention. On the tested build, replacing those three states' %? with plain underscores produced correct inferred argument readings but stale repeated initial readings in the returned history and step views, despite complete status. The %? version, backward inference and S-list control work. This is a specific remaining occurrence/retention observation, not a root-cause diagnosis.
+
+```proteus
+brake-energy-check({T {0 3 0} {5 2 5} {8 1 8} {9 0 9}},_)
+held-brake({9 0 9},{_ _ _},{_ _ _})
+```
+
+The shared invariant is 9 for every state. Changing the final accumulated heat to 8 rejects. The stationary description returns the same final state and zero interval transfers. Apply forward-braking-check to resolved adjacent states to confirm 0 <= v1 <= v0. It accepts the last sliding interval ending at rest, and rejects an extrapolated reversal. The sliding law alone does not automatically locate a stopping event or switch to the stationary description; choose admissible interval durations and descriptions.
+
+The brake-heat-partition(q,rotor,pads) relation expresses an additive accounting constraint. With total 9 and rotor contribution 6 it infers pad contribution 3; with both unknown it remains partial. It does not establish a physical partition law or positivity of arbitrary supplied readings. Temperature, heat capacity, heat exchange, microscopic thermal motion, and cooling require additional information. Mathematical backward inference under the same forward braking assumptions is not a claim that friction is physically reversible.
+
+### Render the brake and the stopped bicycle
+
+Render %brake-released-view, %brake-engaged-view, and %braking-bike-stopped. The rotor and wheel share the same phase, while the caliper is fixed in the wheel mounting frame. The gap is a supplied presentation parameter, not a constitutive model of force versus contact. The rotor, pads and caliper are simplified tube assemblies; the renderer and engine remain unchanged. The sprocket and crank stay stationary while wheel travel accumulates. The displayed final phase is one quarter-turn because the cumulative road travel is 9 and the calibrated wheel circumference is 4. The render is body-relative, not a view of absolute travel. The ratio r=1/4 is an illustrative effective-track calibration; no contact mechanics or thermal solver is implemented by the mesh.
+
+Live CLIP 0.11, build Dec 2 08:24:33, completed the single-step forward/backward probes, three-interval history with %?, shared-energy check, stationary hold and both brake views. The combined document was uploaded and the forward history, energy check, hold and stopped-bike PNG were reverified before commit. The actual complete World repository bootstrap and Slipstream regressions are not established.
 
 ## Verification and next work
 
