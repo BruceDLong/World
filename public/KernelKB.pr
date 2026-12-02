@@ -95,6 +95,60 @@
 
 // Open these files to see what they contain.
 %INSERT /Informatics/Informatics.pr
+
+    // -----------------------------
+    // Physical foundations (draft)
+    // -----------------------------
+    // Location is a description in a chosen frame, not an absolute position.
+    // Keep the established renderer-facing thing/location/orientation models.
+    #located-thing={location}
+    #oriented-thing={&located-thing,orientation}
+
+    // Read an existing location's ordered Cartesian components.
+    #location-readings(p)={%p.xLoc %p.yLoc %p.zLoc}
+
+    // The following numerical relations take ordered triples in common units.
+    // No universal coordinate system, spatial parent, or geometry is implied.
+    // Offset is the displacement from a to b in their common frame.
+    #physical-offset(a,b) = {
+        **(%b@[1] -(%a@[1]))
+        **(%b@[2] -(%a@[2]))
+        **(%b@[3] -(%a@[3]))
+    }
+    // A fixed displacement in one frame, not by itself a full rigid attachment.
+    #fixed-offset(a,b,o) = {
+        **(%b@[1] -(%a@[1]) -(%o@[1]))=0
+        **(%b@[2] -(%a@[2]) -(%o@[2]))=0
+        **(%b@[3] -(%a@[3]) -(%o@[3]))=0
+    }
+    #dot3(a,b) = **(
+        (.affine %a@[1] %b@[1] 0)
+        +((.affine %a@[2] %b@[2] 0))
+        +((.affine %a@[3] %b@[3] 0))
+    )
+    // Euclidean squared length in an orthonormal frame. No square root required.
+    #separation-squared(a,b)=dot3(physical-offset(%a,%b),physical-offset(%a,%b))
+
+    // q = o + b*p. b is an ordered list of three matrix ROWS.
+    // o and q are in the outer frame; p is in the local frame.
+    // The caller establishes a nonsingular basis for reversible placement,
+    // and a proper orthonormal basis for rigid placement. Neither is inferred here.
+    #frame-placement(o,b,p,q) = {
+        %p %q
+        **(%q@[1] -(%o@[1]) -(dot3(%b@[1],%p)))=0
+        **(%q@[2] -(%o@[2]) -(dot3(%b@[2],%p)))=0
+        **(%q@[3] -(%o@[3]) -(dot3(%b@[3],%p)))=0
+    }
+
+    // Unwrapped travel retains revolutions; phase is a derived view in [0,1).
+    #phase-in-turns(turn)=(cyclic-coordinate(%turn,1))
+
+    // An ideal engaged connection: b = k*a, with compatible units.
+    // k is supplied by the connection model; inverse requires nonzero k.
+    // This relation asserts neither engagement nor any physical attachment.
+    #travel-coupling(a,b,k)={%a %b **((.affine %a %k 0) -(%b))=0}
+    // End physical foundations (draft)
+
 %INSERT /Languages/Languages.pr
 %INSERT /Nature/Nature.pr
 %INSERT /People/People.pr
