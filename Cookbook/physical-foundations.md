@@ -124,8 +124,38 @@ The component readings become `{{42 1} {14 3} {42}}`. Starting with `{{42 _} {14
 
 Now rear travel 0 is compatible, and the chain travel is still 42. If rear travel is unknown it remains unknown (partial). This is a description without a rear engagement constraint, not proof of physical disengagement. Structural attachment, alignment, chain routing, freewheel, torque, gearing changes and no-slip conditions are additional descriptions. A verb such as pedaling can constrain the crank's motion; other effects follow only from the applicable relationships.
 
+## C05 — Define a straight tube by its endpoints
+
+In a common orthonormal frame a straight circular tube is determined geometrically by two distinct endpoints, an outside diameter, and a radial wall thickness. A circular cross section does not distinguish roll about the tube's axis; markings and attachments may add that information.
+
+```proteus
+tube-geometry(tube-between({0 0 0},{3 4 0},1,1/10))
+```
+
+The derived view, omitting model labels, is `{{3/2 2 0} {3 4 0} 25 1 1/10 4/5}`: midpoint, axis displacement, squared length, outside diameter, thickness and bore diameter. A tube from the origin to `{1 1 0}` has squared length 2; the model remains rational without computing a square root or Euler angles. Do not interpret the axis displacement as a unit vector.
+
+```proteus
+valid-tube(tube-between({0 0 0},{3 4 0},1,1/10))
+```
+
+This checks positive squared length, positive thickness and positive bore diameter using reciprocal witnesses. The constructor alone describes the structure and does not perform these validity checks. Coincident endpoints, zero or negative thickness and thickness at least half the outside diameter reject when checked. Unknown thickness remains partial rather than being treated as zero. These checks are not material or manufacturing constraints.
+
+Use `segment-point({0 0 0},{3 4 0},1/3)` to locate a mounting point one third of the way along the segment: `{1 4/3 0}`. The proportion includes endpoints; a proportion of 5/4 rejects.
+
+### Assemble the frame and the spindle core
+
+See [frame-tubes.pr](../examples/physical/frame-tubes.pr) and [rubix-core-tubes.pr](../examples/physical/rubix-core-tubes.pr). These are executable illustrative models with the kernel loaded. The frame's three tubes refer to the same three junction parameters, while the six spindles share the core origin. Their offsets establish the assembled geometry. Neither example represents all the mechanical relationships, materials or solid shapes of the final object; the tube descriptions are structural and their supplied dimensions satisfy the tube validity conditions.
+
+### Slipstream rendering boundary
+
+The visible Slipstream source in [reactiveWidgets.dog](https://github.com/BruceDLong/Slipstream/blob/main/reactiveWidgets.dog) reads `thing.location` and `thing.orientation`, initializes unit scale, and uses fixed arguments for the cylinder mesh. Its switch has an empty pipe case and no tube case. Merely converting the new model to an old tube or cylinder record is therefore not evidence that the renderer can display the desired geometry.
+
+For an endpoint-defined tube, the eventual presentation adapter should read the derived midpoint, displacement and dimensions, compute a floating-point length and align the mesh's longitudinal axis to the displacement at the rendering boundary. Confirm the actual mesh axis and origin convention in the consumer before writing that adapter. Reject or defer degenerate and incomplete geometry; do not invent coordinates for it. A hollow tube needs inner and outer surfaces and annular ends, unless an explicitly chosen solid-cylinder simplification is sufficient. Render canonical constituent parts once, not every alternate view. Preserve the exact model readings, and keep color and material as separate descriptions.
+
+No rendering changes are made in this draft. General direction/length inference, arbitrary rotation and attachment to a cubie's frame are still future work; the engine's nonlinear inference is not certified.
+
 ## Verification and next work
 
 The numeric placement, squared length, frame closure, six tip positions, quarter-turn witness, transmission forward/backward inference and contradiction/partial cases were exercised with the new definitions supplied inline to live CLIP with the installed kernel loaded (engine 0.8, CLIP 0.9, build Dec 2 2026 04:26:02). This is not a full bootstrap, test-suite or Slipstream render verification of the draft branch.
 
-Use existing CLIP and the World/Proteus test harness to verify the branch after checkout. Next implement an endpoint-defined tube rendering adapter, compose frame placements with persistent references and T-lists, and model structural/kinematic/operational relationships independently. Test shared references, closure, assembled/disassembled descriptions, and renderer regressions. Defer general joint solvers, arbitrary rotations, nonlinear dynamics, units and normal-mode discovery until their modeling needs become concrete. The prior named-record arithmetic probe returned unsupported; use the tested ordered layouts for now, without changing the engine.
+Use existing CLIP and the World/Proteus test harness to verify the branch after checkout. Next implement the renderer-side endpoint tube adapter (the geometry models and examples are now in C05), compose frame placements with persistent references and T-lists, and model structural/kinematic/operational relationships independently. Test shared references, closure, assembled/disassembled descriptions, and renderer regressions. Defer general joint solvers, arbitrary rotations, nonlinear dynamics, units and normal-mode discovery until their modeling needs become concrete. The prior named-record arithmetic probe returned unsupported; use the tested ordered layouts for now, without changing the engine.
