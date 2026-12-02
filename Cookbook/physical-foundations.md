@@ -219,7 +219,41 @@ The fork is a child of the bicycle at the lower head-tube junction; its wheel is
 
 All four views returned PNG files without render diagnostics on the updated live CLIP. The images are illustrative, not a detailed or dynamically simulated bicycle. The wheel rim and simple spokes are tubes; fork geometry and steering axis are simplified. No pedals, seat, handlebar, drivetrain, tire contact, joint limits, or persistent assembly-history constraints are yet modeled. A typed primitive constructor and named subassembly resolved the earlier presentation difficulty; this does not prove that every unresolved assembly has been repaired.
 
-The next step is to establish the attachment descriptions of the crank and rear wheel and apply the chain travel correspondence from C04. Keep operational engagement distinct from structural assembly. A future renderer-side endpoint adapter can remove the need for the hand-supplied display angles and lengths.
+C09 extends this skeleton with the crank, rear sprocket and ideal chain travel correspondence from C04. Keep operational engagement distinct from structural assembly. A future renderer-side endpoint adapter can remove the need for the hand-supplied display angles and lengths.
+
+## C09 — Describe pedaling and coasting
+
+Load [bicycle-drivetrain.pr](../examples/physical/bicycle-drivetrain.pr) over the draft kernel and [bicycle-skeleton.pr](../examples/physical/bicycle-skeleton.pr), in that order. The interval reading layout is
+
+```proteus
+{crank-turns chainring-turns chain-pitches rear-sprocket-turns
+ rear-wheel-turns front-wheel-turns road-distance}
+```
+
+These words describe the seven positions, not a separate runnable record declaration. The same interval variables participate in each relationship. The crank and chainring are fixed together; both sprockets engage the same chain. For pedaling with an engaged freewheel, rear sprocket and rear wheel travel agree. Straight rolling with equal effective circumferences couples both wheel travels to the road distance.
+
+```proteus
+pedaling({1/4 _ _ _ _ _ _},42,14,4)
+pedaling({_ _ _ _ _ _ 3},42,14,4)
+```
+
+Run the queries separately. Both give the readings {1/4 1/4 21/2 3/4 3/4 3/4 3}. The effective circumference of 4 is an illustrative calibration, not an assertion that the rendered rim of diameter 1.3 has exact circumference 4. Tooth counts and circumference are supplied positive quantities. The operating descriptions are ideal kinematic constraints, not force laws.
+
+The same assembled bicycle can coast without driving-wheel engagement. The chain remains engaged with its sprockets; only the sprocket-to-wheel travel equality is omitted. The caller establishes the coasting condition; omission alone is not proof of physical disengagement.
+
+```proteus
+ride-intervals({T {1/4 _ _ _ _ _ _} {0 _ _ _ 1 _ _}})
+```
+
+The returned history contains {1/4 1/4 21/2 3/4 3/4 3/4 3} followed by {0 0 0 0 1 1 4}. The first interval travels 3 units under power, the second 4 units while coasting. Neither specifies elapsed time, speed, torque, or a transition law. In the engaged description, a quarter crank turn and zero rear wheel travel reject.
+
+### Visualize the consequences
+
+Render %drive-start and %drive-quarter. These individuals are the same body-frame presentation at crank travels 0 and 1/4, with zero initial phases. The render uses a forward expression of the same 42:14 ratio; the phases are not independently supplied. The quarter-turn adapter wraps travel to an ordinal on the exact four-state grid. A full crank turn drives three wheel turns but returns to phase zero, so never replace travel with phase for odometry.
+
+Both renders returned PNGs without diagnostics in CLIP 0.11 (Dec 2 build 08:24:33). The crank, pedals, rear sprocket, and two chain runs use existing tubes. Disc-like tubes are temporary visual stand-ins for capped cylinders: the inherited cylinder definition still fails with "Embedded member needs a closed list" in the tested context. No renderer or engine edits were made. The chain runs are approximate external tangents for the fixed frame; there are no wrapped link meshes, actual tooth contact, tension, friction, or freewheel dynamics. The images show body-relative configurations, not absolute road displacement.
+
+The next operational extensions are braking, actual freewheel engagement conditions, and rolling with steering. Keep energy transfer and the time/dynamics model separate from these ideal kinematic correspondences. General shape rendering can wait until the shape vocabulary is clearer.
 
 ## Verification and next work
 
