@@ -185,6 +185,40 @@
         positive-reciprocal(tube-bore(%t@[3],%t@[4]))
     }
 
+
+    // Attachment point a in the child's coordinates corresponds to o in the
+    // outer frame. The basis b maps child displacements into the outer frame.
+    // Apply the SAME anchor/basis to every point of a rigidly placed part.
+    #attachment-point(o,b,a,p,q)={
+        %p %q
+        frame-placement(%o,%b,physical-offset(%a,%p),%q)
+    }
+
+    // Exact axial rotation in a joint-local right-handed orthonormal frame.
+    // +Y is the joint axis, c and s are the cosine/sine descriptions of phase.
+    // The basis expression alone does not constrain their norm.
+    #axial-basis-y(c,s)={{%c 0 %s} {0 1 0} {-(%s) 0 %c}}
+    #phase-norm-squared(c,s)=**((.affine %c %c 0) +((.affine %s %s 0)))
+    // k is a supplied whole quarter-phase ordinal in 0..3. Validate the
+    // ordinal separately with whole-state if needed; unresolved indexing
+    // must not be treated as a valid rotation.
+    #quarter-phase-pair(k)={{1 0} {0 1} {-1 0} {0 -1}}@[**((.affine (whole-state(4,%k)) 1 0) +1)]
+    // p is measured from the hinge origin in its zero-phase frame.
+    // q is in the parent/joint-aligned frame. For an arbitrarily placed
+    // joint, compose with frame-placement. One phase is shared by all points.
+    #hinge-point-y(o,c,s,p,q)={
+        %p %q
+        frame-placement(%o,axial-basis-y(%c,%s),%p,%q)
+        phase-norm-squared(%c,%s)=1
+    }
+    // Forward view for a known phase and local point; no residual inference
+    // is required to read the result. Use hinge-point-y to assert constraints.
+    #axial-point-y(o,c,s,p)={
+        **(%o@[1] +((.affine %p@[1] %c 0)) +((.affine %p@[3] %s 0)))
+        **(%o@[2] +(%p@[2]))
+        **(%o@[3] -((.affine %p@[1] %s 0)) +((.affine %p@[3] %c 0)))
+    }
+
     // End physical foundations (draft)
 
 %INSERT /Languages/Languages.pr
