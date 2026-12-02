@@ -1,0 +1,25 @@
+// Load the draft KernelKB.pr and the installed rubix-cube-spindle model.
+// The latter was present in live CLIP but not yet in World main when tested.
+// ph is ONE whole four-state phase infon. All coordinates below are relative.
+// The red tube is a visualization marker, not a modeled physical attachment.
+{
+    #hinge-demo(ph)={
+        thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
+        parts:{
+            rubix-cube-spindle(0,0,green,%ph)
+            tube:{
+                thing:{
+                    location:{
+                        xLoc:(axial-point-y({0 1.1 0},quarter-phase-pair((.affine %ph 1 0))@[1],quarter-phase-pair((.affine %ph 1 0))@[2],{1.6 0 0})@[1]),
+                        yLoc:1.1,
+                        zLoc:(axial-point-y({0 1.1 0},quarter-phase-pair((.affine %ph 1 0))@[1],quarter-phase-pair((.affine %ph 1 0))@[2],{1.6 0 0})@[3])
+                    },
+                    orientation:{xRot:0,yRot:0,zRot:0}
+                },
+                length:0.55,diameter:0.22,gauge:0.03,color=red
+            }
+        }
+    }
+    #hinge-generated-zero=hinge-demo(*4+0)
+    #hinge-generated-quarter=hinge-demo(*4+1)
+}
