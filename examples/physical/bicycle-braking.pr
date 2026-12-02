@@ -95,6 +95,7 @@
     thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
     parts:{
         prototype-frame(prototype-frame-geometry(prototype-junctions))
+        prototype-seat(prototype-junctions@[3])
         prototype-fork(prototype-junctions@[4],0,turns-to-quarter-phase(**(%x /4+0)))
         rear-braked-wheel(prototype-junctions@[1],turns-to-quarter-phase(**(%x /4+0)),%gap)
         crank-assembly(prototype-junctions@[2],*4+0)
