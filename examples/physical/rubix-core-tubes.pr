@@ -1,0 +1,21 @@
+// Load KernelKB.pr first. Six illustrative hollow spindles of unit length.
+// Center cubie attachments and phases will be added separately.
+{
+    #six-spindle-tubes(o,t)={
+        %o %t
+        tube-between(%o,%t@[1],1/5,1/40)
+        tube-between(%o,%t@[2],1/5,1/40)
+        tube-between(%o,%t@[3],1/5,1/40)
+        tube-between(%o,%t@[4],1/5,1/40)
+        tube-between(%o,%t@[5],1/5,1/40)
+        tube-between(%o,%t@[6],1/5,1/40)
+        fixed-offset(%o,%t@[1],{1 0 0})
+        fixed-offset(%o,%t@[2],{-1 0 0})
+        fixed-offset(%o,%t@[3],{0 1 0})
+        fixed-offset(%o,%t@[4],{0 -1 0})
+        fixed-offset(%o,%t@[5],{0 0 1})
+        fixed-offset(%o,%t@[6],{0 0 -1})
+    }
+    six-spindle-tubes({0 0 0},
+        {{_ _ _} {_ _ _} {_ _ _} {_ _ _} {_ _ _} {_ _ _}})
+}

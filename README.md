@@ -39,6 +39,41 @@ checkout before building with:
 test -f Resources/public/KernelKB.pr
 ```
 
+## Relational physical modeling
+
+See the [Physical Modeling Cookbook](Cookbook/physical-foundations.md) (C01–C11)
+for exact rational geometry, attachment frames, rotating joints, and examples
+of operational and physical relationships. The kernel additions are ordinary
+Proteus models; the existing renderer-facing definitions are preserved.
+
+The examples under [examples/physical/](examples/physical/) are experimental
+models, not replacements for the installed cube and bicycle definitions:
+
+| Example | Purpose |
+| --- | --- |
+| frame-tubes.pr | Shared endpoints and frame closure |
+| rubix-core-tubes.pr | Six-spindle core geometry |
+| hinge-render.pr | Phase-driven rendering (requires the installed spindle model) |
+| bicycle-skeleton.pr | Frame, steering, wheels, saddle and handlebars |
+| bicycle-drivetrain.pr | Engaged motion, coasting and full drivetrain presentation |
+| bicycle-braking.pr | Momentum change, heat transfer and stationary hold |
+| collective-internal-motion.pr | Translation, rotation, internal vibration and energy |
+
+For bicycle experiments, load KernelKB.pr and then the skeleton, drivetrain,
+and braking documents in order as a private CLIP model. Render the bound
+individuals with their percent-prefixed names. For example, %drive-quarter
+shows the complete drivetrain after a quarter crank turn; %drive-steered is
+the stationary steered operational pose, including pedals and chain. The
+latter was added during the consolidation pass and still requires a live render
+check. It is not a curved-motion solver.
+
+The December 2 CLIP tests verified many individual queries and actual renders
+against a private replacement kernel with installed imports. Full checkout
+bootstrap, engine suite, and Slipstream regression verification are still
+required before merging. See the Cookbook verification notes and
+[engine follow-up](docs/physical-modeling-engine-followup.md) for the historical
+failure reproductions, repairs verified on December 2, and remaining limits.
+
 ## Astronomy histories and Sol System
 
 `public/Nature/Space/Space.pr` defines each star, planet, solar system and
