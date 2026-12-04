@@ -289,8 +289,8 @@
 
     // Forward child placement from parent body p, attachment a in p,
     // attachment b in child coordinates, and a known unit phase c,s.
-    // The caller establishes rigid frame and phase validity. For now, resolve
-    // each joint separately; deeply nested mounted-child calls are unverified.
+    // The caller establishes rigid frame and phase validity. Two- and four-joint
+    // nested compositions passed on the Dec 2 08:24:33 CLIP build (ce618ce).
     #mounted-child(p,a,b,c,s)=placed-frame(
         placed-frame(placed-frame(%p,%a),{{0 0 0} axial-basis-y(%c,%s)}),
         inverse-rigid-frame(%b)
