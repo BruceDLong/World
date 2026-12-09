@@ -60,7 +60,7 @@
 // independently; this model does not derive friction from gap, load or material.
 #brake-rotor-view(ph)={
     thing:{location:{xLoc:0,yLoc:0,zLoc:0},
-           orientation:{xRot:0,yRot:(quarter-turn-radians@[**((.affine %ph 1 0) +1)]),zRot:0}},
+           orientation:{xRot:0,yRot:(bicycle-quarter-turn-radians@[**((.affine %ph 1 0) +1)]),zRot:0}},
     parts:{
         display-tube({0 -0.24 0},{0 0 0},0.04,0.38,0.075,gray)
         display-tube({0 -0.22 0},{0 0 -1.57079632679},0.16,0.035,0.006,red)

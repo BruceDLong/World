@@ -2,6 +2,7 @@
 // Exact endpoints are geometry; approximate length/angle literals are display adapters.
 // The renderer's tubes start at their local origin and extend along +Y.
 {
+#bicycle-quarter-turn-radians={0 1.570796326794897 3.141592653589793 -1.570796326794897}
 #display-tube(p,r,l,d,g,tint)=tube:{
     thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},
            orientation:{xRot:(%r@[1]),yRot:(%r@[2]),zRot:(%r@[3])}},
@@ -31,7 +32,7 @@
 }
 #prototype-rotor(ph)={
     thing:{location:{xLoc:0,yLoc:0,zLoc:0},
-           orientation:{xRot:0,yRot:(quarter-turn-radians@[**((.affine %ph 1 0) +1)]),zRot:0}},
+           orientation:{xRot:0,yRot:(bicycle-quarter-turn-radians@[**((.affine %ph 1 0) +1)]),zRot:0}},
     parts:{
         display-tube({0 -0.065 0},{0 0 0},0.13,1.3,0.085,gray)
         display-tube({0 -0.18 0},{0 0 0},0.36,0.16,0.025,blue)
