@@ -95,6 +95,209 @@
 
 // Open these files to see what they contain.
 %INSERT /Informatics/Informatics.pr
+
+    // -----------------------------
+    // Physical foundations (draft)
+    // -----------------------------
+    // Location is a description in a chosen frame, not an absolute position.
+    // Keep the established renderer-facing thing/location/orientation models.
+    #located-thing={location}
+    #oriented-thing={&located-thing,orientation}
+
+    // Read an existing location's ordered Cartesian components.
+    #location-readings(p)={%p.xLoc %p.yLoc %p.zLoc}
+
+    // The following numerical relations take ordered triples in common units.
+    // No universal coordinate system, spatial parent, or geometry is implied.
+    // Offset is the displacement from a to b in their common frame.
+    #physical-offset(a,b) = {
+        **(%b@[1] -(%a@[1]))
+        **(%b@[2] -(%a@[2]))
+        **(%b@[3] -(%a@[3]))
+    }
+    // A fixed displacement in one frame, not by itself a full rigid attachment.
+    #fixed-offset(a,b,o) = {
+        **(%b@[1] -(%a@[1]) -(%o@[1]))=0
+        **(%b@[2] -(%a@[2]) -(%o@[2]))=0
+        **(%b@[3] -(%a@[3]) -(%o@[3]))=0
+    }
+    #dot3(a,b) = **(
+        (.affine %a@[1] %b@[1] 0)
+        +((.affine %a@[2] %b@[2] 0))
+        +((.affine %a@[3] %b@[3] 0))
+    )
+    // Euclidean squared length in an orthonormal frame. No square root required.
+    #separation-squared(a,b)=dot3(physical-offset(%a,%b),physical-offset(%a,%b))
+
+    // q = o + b*p. b is an ordered list of three matrix ROWS.
+    // o and q are in the outer frame; p is in the local frame.
+    // The caller establishes a nonsingular basis for reversible placement,
+    // and a proper orthonormal basis for rigid placement. Neither is inferred here.
+    #frame-placement(o,b,p,q) = {
+        %p %q
+        **(%q@[1] -(%o@[1]) -(dot3(%b@[1],%p)))=0
+        **(%q@[2] -(%o@[2]) -(dot3(%b@[2],%p)))=0
+        **(%q@[3] -(%o@[3]) -(dot3(%b@[3],%p)))=0
+    }
+
+    // Unwrapped travel retains revolutions; phase is a derived view in [0,1).
+    #phase-in-turns(turn)=(cyclic-coordinate(%turn,1))
+
+    // An ideal engaged connection: b = k*a, with compatible units.
+    // k is supplied by the connection model; inverse requires nonzero k.
+    // This relation asserts neither engagement nor any physical attachment.
+    #travel-coupling(a,b,k)={%a %b **((.affine %a %k 0) -(%b))=0}
+
+    // Straight segments and circular hollow tubes in an orthonormal frame.
+    // Endpoints are actual descriptions of the same connection points.
+    #segment-midpoint(a,b) = {
+        (.affine **(%a@[1] +(%b@[1])) 1/2 0)
+        (.affine **(%a@[2] +(%b@[2])) 1/2 0)
+        (.affine **(%a@[3] +(%b@[3])) 1/2 0)
+    }
+    // Progress is a closed proportion; endpoints are included.
+    #segment-point(a,b,t) = {
+        (.affine (proportion == %t) **(%b@[1] -(%a@[1])) %a@[1])
+        (.affine (proportion == %t) **(%b@[2] -(%a@[2])) %a@[2])
+        (.affine (proportion == %t) **(%b@[3] -(%a@[3])) %a@[3])
+    }
+
+    // d is outside diameter, g is radial wall thickness, in endpoint units.
+    // This structural description may be incomplete; apply valid-tube to check.
+    #tube-between(a,b,d,g)={%a %b %d %g}
+    #tube-bore(d,g)=(.affine %g -2 %d)
+    // Ordered derived view: midpoint, axis displacement, squared length,
+    // outside diameter, wall thickness, inside diameter. No Euler angles or
+    // normalized axis are required. Do not store these as independent readings.
+    #tube-geometry(t)={
+        segment-midpoint(%t@[1],%t@[2])
+        physical-offset(%t@[1],%t@[2])
+        separation-squared(%t@[1],%t@[2])
+        %t@[3] %t@[4] tube-bore(%t@[3],%t@[4])
+    }
+    // A reciprocal radix requires a positive divisor; its value is a witness,
+    // not an additional physical property. Unknown values can remain partial.
+    #positive-reciprocal(x)=**(1 /(%x)+0)
+    #valid-tube(t)={
+        %t
+        positive-reciprocal(separation-squared(%t@[1],%t@[2]))
+        positive-reciprocal(%t@[4])
+        positive-reciprocal(tube-bore(%t@[3],%t@[4]))
+    }
+
+
+    // Attachment point a in the child's coordinates corresponds to o in the
+    // outer frame. The basis b maps child displacements into the outer frame.
+    // Apply the SAME anchor/basis to every point of a rigidly placed part.
+    #attachment-point(o,b,a,p,q)={
+        %p %q
+        frame-placement(%o,%b,physical-offset(%a,%p),%q)
+    }
+
+    // Exact axial rotation in a joint-local right-handed orthonormal frame.
+    // +Y is the joint axis, c and s are the cosine/sine descriptions of phase.
+    // The basis expression alone does not constrain their norm.
+    #axial-basis-y(c,s)={{%c 0 %s} {0 1 0} {-(%s) 0 %c}}
+    #phase-norm-squared(c,s)=**((.affine %c %c 0) +((.affine %s %s 0)))
+    // k is a supplied whole quarter-phase ordinal in 0..3. Validate the
+    // ordinal separately with whole-state if needed; unresolved indexing
+    // must not be treated as a valid rotation.
+    #quarter-phase-pair(k)={{1 0} {0 1} {-1 0} {0 -1}}@[**((.affine (whole-state(4,%k)) 1 0) +1)]
+    // p is measured from the hinge origin in its zero-phase frame.
+    // q is in the parent/joint-aligned frame. For an arbitrarily placed
+    // joint, compose with frame-placement. One phase is shared by all points.
+    #hinge-point-y(o,c,s,p,q)={
+        %p %q
+        frame-placement(%o,axial-basis-y(%c,%s),%p,%q)
+        phase-norm-squared(%c,%s)=1
+    }
+    // Forward view for a known phase and local point; no residual inference
+    // is required to read the result. Use hinge-point-y to assert constraints.
+    #axial-point-y(o,c,s,p)={
+        **(%o@[1] +((.affine %p@[1] %c 0)) +((.affine %p@[3] %s 0)))
+        **(%o@[2] +(%p@[2]))
+        **(%o@[3] -((.affine %p@[1] %s 0)) +((.affine %p@[3] %c 0)))
+    }
+
+
+    // A frame is {origin basis-rows}, expressed in a stated outer reference.
+    // Coordinate operations below assume compatible units and dimensions.
+    #basis-column(b,i)={%b@[1]@[%i] %b@[2]@[%i] %b@[3]@[%i]}
+    #basis-row-product(r,b,q)={
+        **(%q@[1] -(dot3(%r,basis-column(%b,1))))=0
+        **(%q@[2] -(dot3(%r,basis-column(%b,2))))=0
+        **(%q@[3] -(dot3(%r,basis-column(%b,3))))=0
+    }
+    // c = a*b. Given two known nonsingular frames, relate the third.
+    #frame-compose(a,b,c)={
+        %a %b %c
+        frame-placement(%a@[1],%a@[2],%b@[1],%c@[1])
+        basis-row-product(%a@[2]@[1],%b@[2],%c@[2]@[1])
+        basis-row-product(%a@[2]@[2],%b@[2],%c@[2]@[2])
+        basis-row-product(%a@[2]@[3],%b@[2],%c@[2]@[3])
+    }
+    // Forward views, not additional independent frame readings.
+    #basis-product(a,b)={
+        {dot3(%a@[1],basis-column(%b,1)) dot3(%a@[1],basis-column(%b,2)) dot3(%a@[1],basis-column(%b,3))}
+        {dot3(%a@[2],basis-column(%b,1)) dot3(%a@[2],basis-column(%b,2)) dot3(%a@[2],basis-column(%b,3))}
+        {dot3(%a@[3],basis-column(%b,1)) dot3(%a@[3],basis-column(%b,2)) dot3(%a@[3],basis-column(%b,3))}
+    }
+    #placed-frame(a,b)={
+        {**(%a@[1]@[1] +(dot3(%a@[2]@[1],%b@[1])))
+         **(%a@[1]@[2] +(dot3(%a@[2]@[2],%b@[1])))
+         **(%a@[1]@[3] +(dot3(%a@[2]@[3],%b@[1])))}
+        basis-product(%a@[2],%b@[2])
+    }
+    // Only for orthonormal bases: the transpose is the inverse.
+    #inverse-rigid-frame(a)={
+        {-(dot3(basis-column(%a@[2],1),%a@[1]))
+         -(dot3(basis-column(%a@[2],2),%a@[1]))
+         -(dot3(basis-column(%a@[2],3),%a@[1]))}
+        {basis-column(%a@[2],1) basis-column(%a@[2],2) basis-column(%a@[2],3)}
+    }
+
+    // Revolute joint: coincident origins and +Y axes in a common outer frame.
+    // a and b are already proper rigid frames, not body identifiers.
+    #hinge-frame-row(a,b,c,s)={
+        **(%b@[1] -((.affine %a@[1] %c 0)) +((.affine %a@[3] %s 0)))=0
+        **(%b@[2] -(%a@[2]))=0
+        **(%b@[3] -((.affine %a@[1] %s 0)) -((.affine %a@[3] %c 0)))=0
+    }
+    // Linear correspondence when either frames or phase are known.
+    // Does not by itself assert a unit phase.
+    #hinge-frame-linear(a,b,c,s)={
+        %a %b %c %s
+        fixed-offset(%a@[1],%b@[1],{0 0 0})
+        hinge-frame-row(%a@[2]@[1],%b@[2]@[1],%c,%s)
+        hinge-frame-row(%a@[2]@[2],%b@[2]@[2],%c,%s)
+        hinge-frame-row(%a@[2]@[3],%b@[2]@[3],%c,%s)
+    }
+    #hinge-frames(a,b,c,s)={
+        %a %b %c %s
+        fixed-offset(%a@[1],%b@[1],{0 0 0})
+        hinge-frame-row(%a@[2]@[1],%b@[2]@[1],%c,%s)
+        hinge-frame-row(%a@[2]@[2],%b@[2]@[2],%c,%s)
+        hinge-frame-row(%a@[2]@[3],%b@[2]@[3],%c,%s)
+        phase-norm-squared(%c,%s)=1
+    }
+    // Read a candidate phase from established proper frames. Use hinge-frames
+    // to check that they also meet and have the same axis.
+    #relative-phase-y(a,b)={
+        dot3(basis-column(%a@[2],1),basis-column(%b@[2],1))
+        dot3(basis-column(%a@[2],1),basis-column(%b@[2],3))
+    }
+
+    // Forward child placement from parent body p, attachment a in p,
+    // attachment b in child coordinates, and a known unit phase c,s.
+    // The caller establishes rigid frame and phase validity. Two- and four-joint
+    // nested compositions passed on the Dec 2 08:24:33 CLIP build (ce618ce).
+    #mounted-child(p,a,b,c,s)=placed-frame(
+        placed-frame(placed-frame(%p,%a),{{0 0 0} axial-basis-y(%c,%s)}),
+        inverse-rigid-frame(%b)
+    )
+
+    // End physical foundations (draft)
+
 %INSERT /Languages/Languages.pr
 %INSERT /Nature/Nature.pr
 %INSERT /People/People.pr

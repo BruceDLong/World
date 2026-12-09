@@ -1,0 +1,107 @@
+// Ideal fixed-gear engagement and freewheel-coasting descriptions.
+// Load the draft KernelKB.pr, then bicycle-skeleton.pr, then this document.
+// Interval travel in turns, except chain pitches and road distance.
+// d = {crank chainring chain rear-sprocket rear-wheel front-wheel distance}.
+// nt, mt are established positive tooth counts; circ is an established positive
+// effective circumference, shared by both wheels in this straight-line example.
+// Engagement, no slip and straight travel are premises, not automatically inferred.
+{
+#chain-drive(d,nt,mt)={
+    %d
+    travel-coupling(%d@[1],%d@[2],1)
+    travel-coupling(%d@[2],%d@[3],%nt)
+    travel-coupling(%d@[4],%d@[3],%mt)
+}
+#driving-wheel(d,nt,mt)={
+    %d
+    chain-drive(%d,%nt,%mt)
+    travel-coupling(%d@[4],%d@[5],1)
+}
+#straight-rolling(d,circ)={
+    %d
+    travel-coupling(%d@[5],%d@[7],%circ)
+    travel-coupling(%d@[6],%d@[7],%circ)
+}
+#pedaling(d,nt,mt,circ)={
+    %d
+    driving-wheel(%d,%nt,%mt)
+    straight-rolling(%d,%circ)
+}
+// Coasting leaves the sprocket/wheel equality unasserted; not a freewheel
+// contact-law solver. The caller establishes the disengaged operating condition.
+#coasting(d,nt,mt,circ)={
+    %d
+    chain-drive(%d,%nt,%mt)
+    straight-rolling(%d,%circ)
+}
+// Two selected intervals; no automatic event detection or duration implied.
+#ride-intervals(h)={
+    %h
+    pedaling(%h@[1],42,14,4)
+    coasting(%h@[2],42,14,4)
+}
+
+// Known-turn forward views for the presentation. The travel constraints above
+// are the bidirectional model. These describe the same fixed gear ratio.
+// Input travel to the phase adapter must be on the quarter-turn grid;
+// no rounding of arbitrary turns. Preserve signed, unwrapped travel separately.
+#turns-to-quarter-phase(turn)=(whole-state(4,(.mod (.affine %turn 4 0) 4)))
+#drive-rear-turn(turn,nt,mt)=**((.affine %turn %nt 0) /(%mt)+0)
+
+// Display stand-ins: wide, short hollow tubes represent the discs because
+// the inherited cylinder template currently fails to normalize. No tooth
+// geometry, full chain wrap, contact or material model is implied.
+#crank-assembly(p,ph)={
+    thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},orientation:{xRot:1.57079632679,yRot:0,zRot:0}},
+    parts:{
+        display-tube({0 -0.29 0},{0 0 0},0.58,0.12,0.018,gray)
+        {
+            thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:(bicycle-quarter-turn-radians@[**((.affine %ph 1 0) +1)]),zRot:0}},
+            parts:{
+                display-tube({0 0.19 0},{0 0 0},0.06,0.54,0.22,gray)
+                display-tube({0 0.25 0},{0 0 -1.57079632679},0.36,0.09,0.012,red)
+                display-tube({0 -0.25 0},{0 0 1.57079632679},0.36,0.09,0.012,blue)
+                display-tube({0.36 0.25 0},{0 0 0},0.20,0.16,0.065,red)
+                display-tube({-0.36 -0.45 0},{0 0 0},0.20,0.16,0.065,blue)
+            }
+        }
+    }
+}
+#rear-drive-wheel(p,ph)={
+    thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},orientation:{xRot:1.57079632679,yRot:0,zRot:0}},
+    parts:{
+        prototype-rotor(%ph)
+        display-tube({0 0.19 0},{0 0 0},0.06,0.18,0.065,gray)
+    }
+}
+// Fixed skeleton's approximate common exterior tangent runs in the sprocket
+// plane. Radii are 0.27 and 0.09; update with geometry. Not a closed chain mesh.
+#chain-display={
+    thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
+    parts:{
+        display-tube({-1.3207970143 0.0875641719 0.22},{0 0 -1.33761086686},1.19063008529,0.037,0.008,gray)
+        display-tube({-1.3060167788 -0.0897986546 0.22},{0 0 -1.63769932295},1.19063008529,0.037,0.008,gray)
+    }
+}
+// Body-frame presentation of the assembled drivetrain from zero initial phases.
+// k selects the steering display setting independently of the crank travel.
+// Only k=0 represents the straight-rolling kinematics above. A steered snapshot
+// is a geometric witness, not a curved-rolling or turning trajectory solver.
+// The known crank travel determines the other phases; do not supply them twice.
+#operational-bike-view(t,k)={
+    thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
+    parts:{
+        prototype-frame(prototype-frame-geometry(prototype-junctions))
+        prototype-seat(prototype-junctions@[3])
+        prototype-fork(prototype-junctions@[4],%k,turns-to-quarter-phase(drive-rear-turn(%t,42,14)))
+        rear-drive-wheel(prototype-junctions@[1],turns-to-quarter-phase(drive-rear-turn(%t,42,14)))
+        crank-assembly(prototype-junctions@[2],turns-to-quarter-phase(%t))
+        chain-display
+    }
+}
+#driving-bike(t)=operational-bike-view(%t,0)
+#drive-start=driving-bike(0)
+#drive-quarter=driving-bike(1/4)
+// Stationary steered pose: includes the complete drivetrain and controls.
+#drive-steered=operational-bike-view(0,1)
+}

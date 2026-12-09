@@ -68,7 +68,7 @@
     #orientation <en> = {xRot, yRot, zRot}
     #location <en> = {xLoc, yLoc, zLoc}
     #thing <en> = {location, orientation}
-    #tube <en> = {&thing, length, diameter, gauge, color}
+    #tube <en> = {thing, length, diameter, gauge, color}
     #cylinder <en> = {&thing, length, diameter, gauge, color}
     #cube <en> = {&thing, length, color}
 

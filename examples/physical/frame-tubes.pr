@@ -1,0 +1,14 @@
+// Load KernelKB.pr first. Illustrative geometry, not a manufacturable bike.
+// The same endpoint parameters participate in both tubes at each junction.
+{
+    #frame-tubes(a,b,c)={
+        %a %b %c
+        tube-between(%a,%b,1,1/10)
+        tube-between(%b,%c,1,1/10)
+        tube-between(%c,%a,1,1/10)
+        fixed-offset(%a,%b,{3 4 0})
+        fixed-offset(%b,%c,{3 -4 0})
+        fixed-offset(%a,%c,{6 0 0})
+    }
+    frame-tubes({0 0 0},{_ _ _},{_ _ _})
+}
