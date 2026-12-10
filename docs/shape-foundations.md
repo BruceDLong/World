@@ -52,3 +52,60 @@ Accepts; tolerance 1/10 rejects. Inserting the exact half-angle frame reduces th
 CLIP 0.11, engine 0.8 (Dec 2 08:24:33 build) accepted the combined model over the earlier private physical-foundations kernel snapshot. Tested exact and tolerant sphere samples, annular membership and address checks, straight and bent chords, midpoint lofts, variable-radius section samples, and the half-span refinement. The combined source was reloaded and representative cases repeated before commit. Full checkout bootstrap and renderer integration have not been tested.
 
 Next establish an address-space description of arbitrary profiles (including irregular boundaries), shared material correspondence when sections refine or deform, and how to constrain local geometry through elastic energy and history. Do not require a universal fixed spatial grid, and do not conflate a geometric discretization with a material's microscopic constituents.
+
+
+## Generalize the cross section: occupied intervals and strips
+
+[section-regions.pr](../examples/physical/section-regions.pr) extends deformable-tube.pr. Load in that order over the physical foundations kernel. Instead of a count of equal-sized cells in a row, use a finite collection of occupied closed intervals. Different rows can contain different numbers of intervals; unoccupied gaps can represent holes or disconnected components. The first construction uses linear strip patches, not a universal lattice.
+
+A strip has the ordered layout {z0 z1 {left0 right0} {left1 right1}}, with z0<z1 and left<=right at both ends (supplied premises). The planar point is {x 0 z}. For example:
+
+```proteus
+strip-row({0 2 {-3 -1} {-2 -1/2}},1/2)
+strip-point({0 2 {-3 -1} {-2 -1/2}},1/2,1/2)
+```
+
+The row is {1 -5/2 -3/4}; its center is {-13/8 0 1}. The first argument after the strip is longitudinal progress t, the second transverse progress u. Both are in [0,1]. The coordinates of the two endpoints can differ in every row. The representation covers polygonal regions using sufficiently many strips with nonoverlapping interiors; curved boundaries need interpolation other than linear or a tolerance-controlled approximation. At changes of row topology, split into patches explicitly.
+
+The example perforated-profile is a union of four patches (bottom, left, right, top). At z=1, the intervals are [-5/2,-3/4] and [3/4,5/2]. A finite scalar alternative domain retains both possible x ranges:
+
+```proteus
+*_+[ (strip-x-range(hole-left,1)) (strip-x-range(hole-right,1)) ] ==: -2
+*_+[ (strip-x-range(hole-left,1)) (strip-x-range(hole-right,1)) ] ==: 2
+*_+[ (strip-x-range(hole-left,1)) (strip-x-range(hole-right,1)) ] ==: 0
+```
+
+The first two accept; the third rejects. Brackets without the *_+ prefix select the last member, not a union. The profile-member-at query with an established patch index checks membership in that patch. For a known point an exhaustive enumeration of all patches would certify membership/nonmembership in the finite union. On the tested build, an unknown alternative patch index remains partial; putting parameter-dependent alternatives directly into a helper yielded "Parameter 'z' has no application scope" (a limitation observed, not a root-cause diagnosis), and alternative input using <~ was unsupported or errored. No generic existential region-membership solver is claimed. For a known z but unknown x, strip-member was partial. Do not treat unsupported or partial cases as proof of absence.
+
+perforated-area returns exactly 15 from the trapezoid areas (5 + 7/2 + 7/2 + 3); this summation assumes disjoint interiors. Shared edges have zero area.
+
+### Use precision to describe occupied and possibly occupied material
+
+For a row with nominal left and right edges l and r, suppose each actual edge is independently within an absolute horizontal error e of its nominal coordinate. Keep the row's z and interval topology fixed. The certain interval is [l+e,r-e] when the width is at least 2e; the possible interval is [l-e,r+e]. If the certain interval is empty, the current helper is not applicable. These are horizontal bounds, not a general Euclidean offset of a surface.
+
+```proteus
+strip-certain-range(hole-left,1,1/4) ==: -2
+strip-possible-range(hole-left,1,1/4) ==: -3/5
+strip-certain-range(hole-left,1,1/4) ==: -3/5
+strip-possible-range(hole-left,1,1/10) ==: -3/5
+```
+
+The first two accept; the last two reject. The third is not a proof of absence, only failure to belong to the guaranteed core. The fourth excludes that point from the admissible left strip at the finer tolerance. Combining bounds across a profile requires preserving gaps, and checking every relevant patch. Distinguish uncertainty about a boundary from a known precise irregular boundary whose coarse description is valid.
+
+### Correspondence through deformation and refinement
+
+A strip address is a patch identity together with (t,u), not a world coordinate. strip-loft maps the same supplied parameters through the two local section frames and interpolates between their spatial points. It works with differing strip widths and heights. This is a chosen correspondence, not inferred microscopic identity, and a generally valid sweep needs nonfolding and compatible boundary/seam constraints. At a topology change, supply an explicit patch correspondence or a material-history event rather than silently pairing row indices.
+
+A geometric refinement can split a strip without changing the represented region:
+
+```proteus
+{strip-area(hole-left)
+ **(strip-area({0 1 {-3 -1} {-5/2 -3/4}})
+    +(strip-area({1 2 {-5/2 -3/4} {-2 -1/2}})))}
+{strip-point(hole-left,3/4,1/2)
+ strip-point({1 2 {-5/2 -3/4} {-2 -1/2}},1/2,1/2)}
+```
+
+The area readings both equal 7/2. The original address (3/4,1/2) and the second half's address (1/2,1/2) both give {-23/16 0 3/2}. A shared geometric address may therefore have two compatible representations, without asserting that extra material was introduced by subdivision. Stable material addresses need an explicit map back to the parent patch.
+
+All the positive and rejection probes above were executed in CLIP 0.11 on the Dec 2 08:24:33 build over the prior private shape model; representative membership, area, precision and loft checks were repeated against the complete section-regions source before commit. No renderer, engine or kernel changes. The next question is how to choose and constrain patch correspondences without assuming a uniform material grid, and how to derive deformation from rest-configuration relationships and energy. A more general region union and precision-refinement routine remain open.
