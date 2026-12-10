@@ -1,0 +1,99 @@
+// First lattice vocabulary and bilateral elastic-pair experiment.
+// Load over the physical-foundations kernel. Positions use a common frame.
+// Body = T-list of S-states. S-state = {sites bonds cells}.
+// Site = {position [momentum mass]}. Stable local site slots are a premise.
+// Cells here are ordered vertex-incidence lists; general incidence and
+// persistent identity across topology changes are not yet implemented.
+{
+#lattice-site(p)={%p}
+#massive-lattice-site(p,mom,m)={%p %mom %m}
+#lattice-edge(a,b)={%a %b}
+#lattice-face(cycle)=(%cycle)
+#lattice-cell(vertices)=(%vertices)
+#lattice-state(s,b,c)={%s %b %c}
+#lattice-position(s,i)=(%s@[1]@[%i]@[1])
+#edge-site-pair(s,e)={%s@[1]@[%e@[1]] %s@[1]@[%e@[2]]}
+#cell-edge(c,i,j)={%c@[%i] %c@[%j]}
+#shared-edge(a,b)={%a@[1]=%b@[2] %a@[2]=%b@[1]}
+// Metric bond = {{site-a site-b} preferred-squared-length stiffness}.
+#metric-bond(a,b,s0,k)={{%a %b} %s0 %k}
+#bond-metric(s,b)=separation-squared(lattice-position(%s,%b@[1]@[1]),lattice-position(%s,%b@[1]@[2]))
+#metric-delta(s,b)=(.affine %b@[2] -1 (bond-metric(%s,%b)))
+// Squared-length penalty, not ordinary extension-squared Hooke law.
+// k has units of energy/length^4 for a metric bond; supplied k>=0.
+#strain-penalty(d,k)=(.affine (.affine %d %d 0) (.affine %k 1/2 0) 0)
+#metric-energy(s,b)=strain-penalty(metric-delta(%s,%b),%b@[3])
+#metric-bound(s,b,e)=(reading-with-error(%b@[2],%e) ==: bond-metric(%s,%b))
+#sum-energy(a,b)=(.affine %a 1 %b)
+// Freeze both elastic bond descriptions and cell incidence over a transition.
+#preserve-elastic-structure(a,b)={%a@[2]=%b@[2] %a@[3]=%b@[3]}
+#cross3(a,b)={
+ **((.affine %a@[2] %b@[3] 0) -((.affine %a@[3] %b@[2] 0)))
+ **((.affine %a@[3] %b@[1] 0) -((.affine %a@[1] %b@[3] 0)))
+ **((.affine %a@[1] %b@[2] 0) -((.affine %a@[2] %b@[1] 0)))
+}
+#oriented-six-volume(a,b,c,d)=dot3(physical-offset(%a,%b),cross3(physical-offset(%a,%c),physical-offset(%a,%d)))
+#tetra-volume-reading(s)=(.affine oriented-six-volume(lattice-position(%s,1),lattice-position(%s,2),lattice-position(%s,3),lattice-position(%s,4)) 1/6 0)
+
+// 1-D specialization: axial bond = {{i j} rest-length stiffness}.
+// Assumes x-axis motion, positive mass/duration/stiffness, fixed ordered
+// participant roles, no slack, collision or fracture. Bilateral spring law.
+#axial-spring-bond(a,b,l,k)={{%a %b} %l %k}
+#axial-site-step(a,b,j,dt)={
+ %a %b
+ %a@[3]=%b@[3]
+ **(%b@[2]@[1] -(%a@[2]@[1]) -(%j))=0
+ **(%b@[1]@[1] -(%a@[1]@[1]) -((.affine **(%a@[2]@[1] +(%b@[2]@[1])) **(%dt /((.affine %a@[3] 2 0))+0) 0)))=0
+ %a@[1]@[2]=0 %a@[1]@[3]=0 %b@[1]@[2]=0 %b@[1]@[3]=0
+ %a@[2]@[2]=0 %a@[2]@[3]=0 %b@[2]@[2]=0 %b@[2]@[3]=0
+}
+#spring-extension(s,b)=**(lattice-position(%s,%b@[1]@[2])@[1] -(lattice-position(%s,%b@[1]@[1])@[1]) -(%b@[2]))
+#spring-energy(s,b)=(.affine (.affine spring-extension(%s,%b) spring-extension(%s,%b) 0) (.affine %b@[3] 1/2 0) 0)
+#site-kinetic(s)=**(dot3(%s@[2],%s@[2]) /((.affine %s@[3] 2 0))+0)
+#string-step(a,b,j,dt)={
+ %a %b %j
+ preserve-elastic-structure(%a,%b)
+ %a@[2]@[1]@[1]={1 2}
+ axial-site-step(%a@[1]@[1],%b@[1]@[1],%j,%dt)
+ axial-site-step(%a@[1]@[2],%b@[1]@[2],-(%j),%dt)
+ **(%j -((.affine **(spring-extension(%a,%a@[2]@[1]) +(spring-extension(%b,%a@[2]@[1]))) (.affine %a@[2]@[1]@[3] (.affine %dt 1/2 0) 0) 0)))=0
+}
+#string-energy(s)=sum-energy(sum-energy(site-kinetic(%s@[1]@[1]),site-kinetic(%s@[1]@[2])),spring-energy(%s,%s@[2]@[1]))
+#string-state(x,p,y,q)=lattice-state(
+ {massive-lattice-site({%x 0 0},{%p 0 0},1) massive-lattice-site({%y 0 0},{%q 0 0},1)},
+ {axial-spring-bond(1,2,1,1)},{{1 2}})
+// Fixed three-state experiment. j is an auxiliary interval impulse witness,
+// not a separate body history. Each interval has duration 1.
+#string-evolution(h,j)={
+ %h %j
+ string-step(%h@[1],%h@[2],%j@[1],1)
+ string-step(%h@[2],%h@[3],%j@[2],1)
+}
+
+// Square sheet: perimeter bonds and optional diagonal shear penalties.
+#sheet-state(p)=lattice-state(
+ {lattice-site({0 0 0}) lattice-site({1 0 0}) lattice-site(%p@[1]) lattice-site(%p@[2])},
+ {metric-bond(1,2,1,2) metric-bond(2,3,1,2) metric-bond(3,4,1,2) metric-bond(4,1,1,2)},
+ {{1 2 3 4}})
+#sheet-metrics(s)={bond-metric(%s,%s@[2]@[1]) bond-metric(%s,%s@[2]@[2]) bond-metric(%s,%s@[2]@[3]) bond-metric(%s,%s@[2]@[4])}
+#sheet-shear-energy(s)=sum-energy(metric-energy(%s,{{1 3} 2 2}),metric-energy(%s,{{2 4} 2 2}))
+// Two triangles share edge {1 2}; their opposite vertices are 3 and 4.
+#fold-state(p)=lattice-state(
+ {lattice-site({0 0 0}) lattice-site({1 0 0}) lattice-site({0 1 0}) lattice-site(%p)},
+ {metric-bond(1,2,1,2) metric-bond(1,3,1,2) metric-bond(2,3,2,2) metric-bond(1,4,1,2) metric-bond(2,4,2,2)},
+ {{1 2 3} {2 1 4}})
+#fold-metrics(s)={bond-metric(%s,%s@[2]@[1]) bond-metric(%s,%s@[2]@[2]) bond-metric(%s,%s@[2]@[3]) bond-metric(%s,%s@[2]@[4]) bond-metric(%s,%s@[2]@[5])}
+#fold-bend-energy(s)=metric-energy(%s,{{3 4} 4 2})
+// Tetrahedral solid: all six metric bonds, signed volume.
+#solid-state(p)=lattice-state(
+ {lattice-site({0 0 0}) lattice-site({1 0 0}) lattice-site({0 1 0}) lattice-site(%p)},
+ {metric-bond(1,2,1,2) metric-bond(1,3,1,2) metric-bond(1,4,1,2) metric-bond(2,3,2,2) metric-bond(2,4,2,2) metric-bond(3,4,2,2)},
+ {{1 2 3 4}})
+#solid-energy(s)=sum-energy(
+ sum-energy(sum-energy(metric-energy(%s,%s@[2]@[1]),metric-energy(%s,%s@[2]@[2])),
+            sum-energy(metric-energy(%s,%s@[2]@[3]),metric-energy(%s,%s@[2]@[4]))),
+ sum-energy(metric-energy(%s,%s@[2]@[5]),metric-energy(%s,%s@[2]@[6])))
+#solid-volume(s)=tetra-volume-reading(%s)
+// Pointwise orientation, not an entire-history non-inversion proof.
+#solid-positive(s)=positive-reciprocal(solid-volume(%s))
+}
