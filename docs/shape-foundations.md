@@ -109,3 +109,60 @@ A geometric refinement can split a strip without changing the represented region
 The area readings both equal 7/2. The original address (3/4,1/2) and the second half's address (1/2,1/2) both give {-23/16 0 3/2}. A shared geometric address may therefore have two compatible representations, without asserting that extra material was introduced by subdivision. Stable material addresses need an explicit map back to the parent patch.
 
 All the positive and rejection probes above were executed in CLIP 0.11 on the Dec 2 08:24:33 build over the prior private shape model; representative membership, area, precision and loft checks were repeated against the complete section-regions source before commit. No renderer, engine or kernel changes. The next question is how to choose and constrain patch correspondences without assuming a uniform material grid, and how to derive deformation from rest-configuration relationships and energy. A more general region union and precision-refinement routine remain open.
+
+
+## Material lattices: first temporal and geometric models
+
+Load [material-lattices.pr](../examples/physical/material-lattices.pr) over the physical foundations kernel. The earlier shape files are not needed by its definitions, though the private test snapshot included them. These are exploratory ordinary Proteus definitions, not new primitives or public kernel changes.
+
+The body is a T-list. Each simultaneous S-state has the ordered layout {sites bonds cells}. A geometric site has {position}; a massive site adds momentum and mass as {position momentum mass}. These are specialized descriptions, not mandatory fields for every material constituent. Positions use a common orthonormal frame. Sites can be representative geometric points rather than atoms.
+
+A local address is an ordinal in the state's site inventory, not an arbitrary global object ID. Bond endpoints, cell edges and faces use those addresses. Cells in these first examples are vertex-incidence lists (the particular model supplies cell type and dimension). edge-site-pair reads the two site descriptions from the shared inventory; shared-edge checks opposite orientations of two supplied incidence pairs. A complete incidence complex, automatic neighborhood and boundary discovery, and occurrence correspondence across changes of topology are not implemented. Equal local ordinals across successive states stand for established roles in these fixed-topology experiments, not a general proof of temporal identity.
+
+### Axial elastic pair
+
+The axial spring specializes a bond as {{i j} rest-length stiffness}. It has a bilateral harmonic law; the pair is not a tension-only cable. Its parameters are two ordered sites with positive masses, positive stiffness and duration, no other impulses or contacts, and x-axis motion. The midpoint interval relations use equal and opposite impulses J, -J; J=k*dt*(extension_before+extension_after)/2. Each site uses the arithmetic mean of its endpoint momenta for the location update. preserve-elastic-structure fixes both bond descriptions and cell incidence; this is stronger than preserving topology alone.
+
+```proteus
+string-evolution(
+ {T
+  {{{{0 0 0}{0 0 0}1}{{2 0 0}{0 0 0}1}}{{{1 2}1 1}}{{1 2}}}
+  {{{{%? 0 0}{%? 0 0}1}{{%? 0 0}{%? 0 0}1}}{{{1 2}1 1}}{{1 2}}}
+  {{{{%? 0 0}{%? 0 0}1}{{%? 0 0}{%? 0 0}1}}{{{1 2}1 1}}{{1 2}}}
+ },{_ _})
+```
+
+The T-list is the body's evolution; the extra list contains two auxiliary interval impulses, not a separate body history. The finite experiment imposes the local string-step rule on both adjacent pairs. The time step 1 is supplied, not inferred from the T marker. Use %? to suppress temporal retention of the changing readings. The current implementation uses explicit adjacent indices; a generic %tprev/listSpec recipe and arbitrary-length evolution remain future work.
+
+The result has x positions (0,2), (1/3,5/3), (8/9,10/9) and x momenta (0,0), (2/3,-2/3), (4/9,-4/9). The impulses are 2/3 and -2/9. Total momentum is zero, and the independently evaluated energy readings are all 1/2:
+
+```proteus
+{string-energy(string-state(0,0,2,0))
+ string-energy(string-state(1/3,2/3,5/3,-2/3))
+ string-energy(string-state(8/9,4/9,10/9,-4/9))}
+```
+
+A reverse query with literal S-state descriptions recovered the initial state. Calling the constraint on computed string-state applications with unknown fields instead produced "Write needs an instance of the borrowed definition occurrence"; retain concrete state occurrences for inference. The current pair law does not resolve slack, impact, crossing, or fracture. Do not extend it through those events without additional descriptions.
+
+### Sheet and solid: objective metric readings
+
+A metric-bond uses {{i j} preferred-squared-length stiffness}. Unlike the axial spring, the preferred reading is squared distance, and metric-energy is k*(s-s0)^2/2 where s is current squared distance. k has units energy/length^4, not the units of ordinary Hooke-law stiffness. This is an illustrative objective energy penalty with supplied nonnegative k; it avoids irrational lengths but is not a calibrated real-material constitutive law. metric-bound uses an absolute error on squared distance, not on length. It checks known geometry against a tolerance.
+
+The sheet and solid histories below supply the deformed configurations; unlike the axial pair, their deformations are not inferred from applied forces.
+
+```proteus
+{T sheet-state({{1 1 0}{0 1 0}})
+   sheet-state({{8/5 4/5 0}{3/5 4/5 0}})}
+{T fold-state({0 -1 0}) fold-state({0 0 -1})}
+{T solid-state({0 0 1}) solid-state({0 0 1/2})}
+```
+
+The square's four perimeter squared lengths remain 1 in the sheared state; the diagonal squared lengths change from 2 to 16/5 and 4/5. Optional diagonal metric penalties with k=2 give shear energy 72/25. The two triangles' five squared edge lengths remain {1 1 2 1 2} in a right-angle fold. The illustrative cross-hinge penalty produces energy 4 (flat: zero), without stretching the five existing bonds. These additional energy readings are demonstrated separately, not yet coupled to dynamics or stored as active bond records.
+
+The tetrahedron's six metric bonds have rest metrics {1 1 1 2 2 2}. Compressing the fourth vertex from z=1 to z=1/2 yields signed volume 1/12 instead of 1/6, with elastic energy 27/16. Reflecting the fourth vertex to z=-1 yields zero metric energy and signed volume -1/6. Distance data alone cannot discriminate reflection. solid-positive rejects collapsed or inverted cells using the positive reciprocal witness; this is a pointwise check, not a proof of noninterpenetration or of orientation preservation over all intermediate times.
+
+### Status and next step
+
+CLIP 0.11, engine 0.8, Dec 2 08:24:33 build: completed forward pair evolution, reverse literal-state inference, energy conservation, geometry/precision checks, sheet and fold examples, three prescribed T-list configurations, and tetrahedral volume/energy/inversion probes. The complete committed source was reloaded and representative cases repeated before commit. The shared-edge relation works on literal incidence pairs; composing it with computed cell-edge applications hit the borrowed-definition limitation. No renderer changes or local checkout edits.
+
+Next generalize the local momentum/energy-transfer relations to a 3D neighborhood, establish a proper shared incidence/occurrence model, and derive sheet and solid motion rather than supplying their spatial configurations. Then add changing preferred geometry (plasticity), bond failure and other material-specific conditions. Distinguish geometry refinements from physical constituent identities, and avoid adding a parallel history mechanism.
