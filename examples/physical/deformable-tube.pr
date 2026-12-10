@@ -1,0 +1,54 @@
+// First deformable-shape experiment; load over the physical foundations kernel.
+// Cross sections are ordered by material address, not by world coordinates.
+// A section = {frame {inner-radius outer-radius}}; frame = {origin basis-rows}.
+// In this example each profile is an annulus in its local X,Z plane.
+// Supplied frames are proper rigid frames, 0 < inner < outer, and d is a unit
+// direction pair. Addresses are {thickness-fraction direction-pair}.
+// This is kinematic geometry; there is no material constitutive law here.
+{
+#annulus-radius(p,t)=(.affine (proportion == %t) **(%p@[2] -(%p@[1])) %p@[1])
+#annulus-local(p,t,d)={
+    (.affine annulus-radius(%p,%t) %d@[1] 0)
+    0
+    (.affine annulus-radius(%p,%t) %d@[2] 0)
+}
+#section-location(f,p)={
+    **(%f@[1]@[1] +(dot3(%f@[2]@[1],%p)))
+    **(%f@[1]@[2] +(dot3(%f@[2]@[2],%p)))
+    **(%f@[1]@[3] +(dot3(%f@[2]@[3],%p)))
+}
+#section-sample(s,t,d)=section-location(%s@[1],annulus-local(%s@[2],%t,%d))
+// Correspondence by the SAME normalized material address in each section.
+// The linear loft is a choice of interpolation, not an exact curved sweep.
+#loft-sample(a,b,u,t,d)=segment-point(section-sample(%a,%t,%d),section-sample(%b,%t,%d),%u)
+#sweep-span-squared(a,b,t,d)=separation-squared(section-sample(%a,%t,%d),section-sample(%b,%t,%d))
+// Circular bend about Z; c,s supplied as a unit phase pair. Bend center {r 0 0}.
+#bend-section-frame(r,c,s)={
+    {(.affine **(1 -(%c)) %r 0) (.affine %s %r 0) 0}
+    {{%c %s 0} {-(%s) %c 0} {0 0 1}}
+}
+#straight-sections={
+    {{{0 0 0} {{1 0 0} {0 1 0} {0 0 1}}} {3/4 1}}
+    {{{0 10 0} {{1 0 0} {0 1 0} {0 0 1}}} {3/4 1}}
+}
+#bent-sections={
+    {bend-section-frame(13,1,0) {3/4 1}}
+    {bend-section-frame(13,119/169,120/169) {3/4 1}}
+}
+// Squared radial bounds of a nominal surface with an absolute radial error.
+// Require radius >= error >= 0, supplied, not a fitted sphere.
+// A sample check is not a certification of whole-boundary coverage.
+#square-reading(x)=(.affine %x %x 0)
+#radial-shell(r,e)=rat-closed(square-reading(**(%r -(%e))),square-reading(**(%r +(%e))))
+#sphere-surface-sample(c,p,r,e)=(radial-shell(%r,%e) ==: separation-squared(%c,%p))
+#annulus-section-member(p,q)={
+    %q
+    %q@[2]=0
+    (rat-closed(square-reading(%p@[1]),square-reading(%p@[2])) ==: dot3(%q,%q))
+}
+#annulus-address(t,d)={
+    (proportion ==: %t)
+    %d
+    **(square-reading(%d@[1]) +(square-reading(%d@[2])))=1
+}
+}
