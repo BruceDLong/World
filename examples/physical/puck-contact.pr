@@ -1,0 +1,50 @@
+// Smooth circular pucks on a level frictionless plane, with velocity in X,Z.
+// dx,dz point from A to B. u = velocity of B relative to A.
+// Both the rendered disks and physical supports read the same starting layout.
+{
+// Body = {initial x, initial z, support radius, mass}.
+#puck-a={-1.5 0 0.5 1}
+#straight-lane={0.5 0 0.5 1}
+#offset-lane={0.5 0.6 0.5 1}
+#clear-lane={0.5 1.05 0.5 1}
+#puck-diff(a,b)=(.affine %b -1 %a)
+#puck-dot(x,z,y,w)=(.affine %x %y (.affine %z %w 0))
+#puck-ratio(a,b)=**((.affine %a 1 0) /(%b)+0)
+#puck-sweep(q,v,a,b)=puck-coeffs(
+ **(%b@[1] +(%q@[3]) -(%a@[1]) -(%q@[1])) , **(%b@[2] +(%q@[4]) -(%a@[2]) -(%q@[2])),
+ puck-diff(%v@[3],%v@[1]),puck-diff(%v@[4],%v@[2]),(.affine %b@[3] 1 %a@[3]))
+// Separation vector, squared clearance, approach dot product, squared speed, support span.
+#puck-coeffs(dx,dz,ux,uz,r)={%dx %dz
+ puck-diff(puck-dot(%dx,%dz,%dx,%dz),(.affine %r %r 0))
+ puck-dot(%dx,%dz,%ux,%uz) puck-dot(%ux,%uz,%ux,%uz) %r}
+// Flight is admissible while squared center distance minus squared support
+// distance is nonnegative. The first inward crossing is the impact event.
+#puck-flight(s)={{"gliding" {0 0 0 0} {{%s@[3] (.affine %s@[4] 2 0) %s@[5]}} {"Free flight" {}} {}}}
+#puck-after(v,a,b,s,k)={
+ (.affine %s@[1] puck-ratio((.affine %k -1 0),%a@[4]) %v@[1])
+ (.affine %s@[2] puck-ratio((.affine %k -1 0),%a@[4]) %v@[2])
+ (.affine %s@[1] puck-ratio(%k,%b@[4]) %v@[3])
+ (.affine %s@[2] puck-ratio(%k,%b@[4]) %v@[4])}
+// k times center separation is the signed impulse vector on B.
+// e=1 reverses relative normal speed, with no tangential impulse.
+#puck-impact(v,a,b,s,e)={{
+ {{%s@[3] 0} {(.affine %s@[3] -1 0) 0} {(.affine %s@[4] -1 0) 0}}
+ puck-after(%v,%a,%b,%s,puck-ratio((.affine %s@[4] (.affine %e -1 -1) 0),
+  (.affine (.affine %s@[6] %s@[6] 0) (.affine puck-ratio(1,%a@[4]) 1 puck-ratio(1,%b@[4])) 0)))}}
+#puck-launch(n)={"push" (rat-closed(0,4) ==: %n)}
+#puck-input(v,l)={(.affine %l@[1] 1 %v@[1]) %v@[2] %v@[3] %v@[4]}
+#puck-still(p)={T {0 (%p)} {1 (%p)}}
+#puck-disk(p,tint)=display-tube({%p@[1] 0 %p@[2]},{0 0 0},0.17,(.affine %p@[3] 2 0),%p@[3],%tint)
+#moving-puck(p)={thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
+ parts:{puck-disk(%p,color:{hue:28,saturation:0.88,brightness:0.93})}}
+#target-puck(p)={thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
+ parts:{puck-disk(%p,color:{hue:195,saturation:0.78,brightness:0.79})}}
+#puck-pair(b)={thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
+ parts:{moving-puck(puck-a) target-puck(%b)}}
+#flight-straight(q,v,l)=puck-flight(puck-sweep(%q,%v,puck-a,straight-lane))
+#impact-straight(q,v,l)=puck-impact(%v,puck-a,straight-lane,puck-sweep(%q,%v,puck-a,straight-lane),1)
+#flight-offset(q,v,l)=puck-flight(puck-sweep(%q,%v,puck-a,offset-lane))
+#impact-offset(q,v,l)=puck-impact(%v,puck-a,offset-lane,puck-sweep(%q,%v,puck-a,offset-lane),1)
+#flight-clear(q,v,l)=puck-flight(puck-sweep(%q,%v,puck-a,clear-lane))
+#impact-clear(q,v,l)=puck-impact(%v,puck-a,clear-lane,puck-sweep(%q,%v,puck-a,clear-lane),1)
+}

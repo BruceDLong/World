@@ -56,3 +56,25 @@ Run the native D-Bus/GTK regression from the Slipstream draft with
 `xvfb-run -a dbus-run-session -- /usr/bin/python3 Tests/check_ground_motion.py /path/to/World`.
 For a visible window, launch `Slipstream --world-dir /path/to/World --user-file /path/to/World/examples/physical/bicycle-road-game.pr`
 from its LocalBuild directory on the desktop.
+
+## Rear-brake and skid experiment
+
+Open `bicycle-skid-game.pr` on the desktop. Apply pedal torque, hold the pedals
+while moving, then try `rear-pad-force(25)` for rolling braking or
+`rear-pad-force(600)` for a skid. Send `rear-pad-force(0)` during the skid
+to release the brake. The frame and rear-tread readings are both in m/s.
+
+The rotor follows the rear hub and the caliper follows the frame. Combined pad
+normal force times 0.4 times a 0.175 m track radius gives the available brake
+torque. A locked rotor takes only the torque needed to remain stationary.
+The fixed rear load and coefficients of 0.6 static and 0.35 sliding friction
+govern road contact. During rolling each tire has a 2.34 N·m rolling-resistance
+moment. During a rear skid, sliding friction replaces the rear rolling loss.
+The front tire continues to roll. The road can spin the released rim back up,
+and static grip resumes when tread and frame speeds match.
+
+For a constant-torque interval, `pad-heat` evaluates pad/rotor work from the
+actual torque and rotor travel. `skid-dissipation` evaluates road loss from the
+sliding force and relative travel. Heat is accounted for across each interface
+as a total. Pad temperature, pad travel, tire deformation and dynamic axle
+loads are outside this straight-line, held-crank skid experiment.
