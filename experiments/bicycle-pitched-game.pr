@@ -1,0 +1,22 @@
+{game-scene:{
+ title:"Bicycle with pitched chain and raked steering"
+ models:{"bicycle-scenes.pr"}
+ assembly:{raked-bike(0)}
+ surface-recipes:{{"tube" "bike-stock" {"length" "diameter" "gauge"}}
+                  {"roller-link-part" "link-stock" {"spacing"}}}
+ step-action:{
+    label:"Pedal ¼ turn"
+    joints:{
+        {{"pitched-crank"} {0 -1 0}}
+        {{"pitched-rear"} {0 -1 0}}
+        {{"raked-steering" "steered-blades" "prototype-wheel-mount"} {0 -1 0}}
+    }
+    initial:{0 0 0}
+    function:"pitched-step" arguments:{1/4}
+    motion-function:"pitch-progress"
+    checks:{"registered-chain-fit" "registered-pocket-fit"
+            "rear-tooth-bounds" "pitched-rear-clear(rear-stays(raked-junctions))"
+            "rake-check(raked-junctions,front-axle)"
+            "pitched-drive($state,(.affine $state@[1] 42 0))"}
+ }
+}}

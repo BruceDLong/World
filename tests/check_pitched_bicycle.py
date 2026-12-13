@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 
 WORLD = Path(__file__).resolve().parents[1]
-PHYSICAL = WORLD / "examples/physical"
+EXPERIMENTS = WORLD / "experiments"
 SCENE = "bicycle-pitched-game.pr"
 
 
@@ -26,7 +26,7 @@ def worker(binary, public):
 
         try:
             state = json.loads(process.stdout.readline())
-            assert state["actions"] == ["Pedal ¼ turn"], state
+            assert state.get("actions") == ["Pedal ¼ turn"], state
             yield call, state
         finally:
             process.stdin.close()
@@ -51,6 +51,13 @@ def check_geometry(call, steered):
 
 
 def check_constraints(call):
+    for field, expected in [
+        ("bike.parts@[1].parts@[4].thing.location.xLoc", Fraction(-13, 10)),
+        ("bike.parts@[2].parts@[1].parts@[1].diameter", Fraction(38, 100)),
+        ("bike.parts@[3].parts@[1].parts@[1].diameter", Fraction(9, 100)),
+    ]:
+        reply = call("query", expression=f"(.affine {field} 1 0)")
+        assert reply["status"] == "complete" and Fraction(reply["result"]) == expected, (field, reply)
     positives = [
         "material-overlap-witness(test-support,test-rim,test-witness,1/2,23/26,1/250)",
         "test-separated-drive(1/4,3/4,0)",
@@ -105,15 +112,15 @@ def check_stroke(call, start, delta, steps, guards):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("worker", type=Path)
-    parser.add_argument("bicycle_surfaces", type=Path)
+    parser.add_argument("bicycle_surfaces", nargs="?", type=Path,
+                        help="Legacy argument. Tube surfaces now load from World.")
     args = parser.parse_args()
     binary = args.worker.resolve()
     with TemporaryDirectory() as directory:
         public = Path(directory) / "public"
         shutil.copytree(WORLD / "public", public)
-        for path in [*PHYSICAL.glob("bicycle-*.pr"), PHYSICAL / "multi-system-interactions.pr",
-                     args.bicycle_surfaces]:
-            shutil.copyfile(path, public / path.name)
+        for name in (SCENE, "bicycle-scenes.pr"):
+            shutil.copyfile(EXPERIMENTS / name, public / name)
         with worker(binary, public) as (call, state):
             check_geometry(call, steered=False)
             check_constraints(call)

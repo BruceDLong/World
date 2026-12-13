@@ -1,0 +1,9 @@
+// Open the public bike directly from the World vocabulary.
+{game-scene:{
+ title:"Bicycle"
+ // An explicit scene layer makes Slipstream wait for the World vocabulary.
+ models:{"bicycle-scenes.pr"}
+ assembly:{bike}
+ surface-recipes:{{"tube" "bike-stock" {"length" "diameter" "gauge"}}
+                  {"roller-link-part" "link-stock" {"spacing"}}}
+}}

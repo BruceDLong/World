@@ -1,6 +1,6 @@
 # Contact between two free pucks
 
-Open one of these user files from `examples/physical` in the local Slipstream
+Open one of these user files from `experiments/` in the local Slipstream
 draft. Send `puck-launch(1)` once from rest. It gives the orange puck a 1 m/s
 velocity increment in X. Both radii are 0.5 m. The orange puck has mass 1 kg. The blue puck has mass 1 kg in the original three scenes and 2 kg in the heavy-target scene.
 

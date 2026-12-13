@@ -1,0 +1,20 @@
+// The assembled road bicycle with a freewheel, rear rotor and frame-mounted caliper.
+{
+%INSERT /Bicycle/bicycle-surfaces.pr
+%INSERT /Bicycle/bicycle-skeleton.pr
+%INSERT /Bicycle/bicycle-drivetrain.pr
+%INSERT /Bicycle/multi-system-interactions.pr
+%INSERT /Bicycle/bicycle-rear-fork.pr
+%INSERT /Bicycle/bicycle-closed-chain.pr
+%INSERT /Bicycle/bicycle-pitched-drive.pr
+%INSERT /Bicycle/bicycle-raked-assembly.pr
+%INSERT /Bicycle/bicycle-pitch-layout.pr
+%INSERT /Bicycle/bicycle-ground-motion.pr
+%INSERT /Bicycle/bicycle-freehub.pr
+%INSERT /Bicycle/bicycle-braking.pr
+%INSERT /Bicycle/bicycle-rear-skid.pr
+
+#bike <en> = {thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
+ parts:{freehub-bike rear-rotor-mount(raked-junctions@[1]) rear-caliper-mount(raked-junctions@[1])}}
+#skid-bike = #bike
+}

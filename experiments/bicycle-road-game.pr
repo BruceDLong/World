@@ -1,0 +1,37 @@
+// Slipstream user file. Read this checkout directly with --world-dir.
+{game-scene:{
+ title:"Bicycle on the road"
+ models:{"bicycle-scenes.pr"}
+ inputs:{
+    %INSERT live:///rider
+    %INSERT live:///environment
+ }
+ input-examples:{"apply-pedal-torque(12)" "apply-pedal-torque(0)" "hold-pedals()" "release-pedals()"
+                 "apply-rear-torque(3)" "apply-rear-torque(0)" "apply-front-torque(3)" "apply-front-torque(0)"}
+ model-motion:{
+    channels:{"rider" "environment"} loads:{"pedals" "rear" "front" "hold"}
+    coordinates:{"crank" "rear-wheel" "front-wheel" "frame"}
+    rate-units:{"rad/s" "rad/s" "rad/s" "m/s"}
+    readings:{"rear-ground-force" "front-ground-force" "clutch-torque"}
+    reset:"bike-input-velocity" phases:"bike-road-phases"
+    bindings:{{"radians" 1 1} {"radians" 2 1} {"radians" 3 1} {"linear" 4 1} {"radians" 1 3} {"radians" 2 1}}
+    tracking:{4 2 0.6}
+ }
+ assembly:{road-bike-scene}
+ surface-recipes:{{"tube" "bike-stock" {"length" "diameter" "gauge"}}
+                  {"road-block-part" "road-block-surface" {"length" "width" "height"}}
+                  {"roller-link-part" "link-stock" {"spacing"}}}
+ step-action:{
+    label:"Hold pose"
+    joints:{
+        {{"bike" "freehub-bike" "pitched-crank"} {0 -1 0}}
+        {{"bike" "freehub-bike" "freehub-wheel"} {0 -1 0}}
+        {{"bike" "freehub-bike" "raked-steering" "steered-blades" "prototype-wheel-mount"} {0 -1 0}}
+        {{"bike"} {1 0 0}}
+        {{"bike" "freehub-bike" "freehub-sprocket"} {0 -1 0}}
+        {{"bike" "rear-rotor-mount"} {0 -1 0}}
+    }
+    initial:{0 0 0 0 0 0}
+    function:"parked-interval" arguments:{}
+ }
+}}

@@ -1,0 +1,91 @@
+// Rear fork experiment: geometric model and sufficient pairwise certificates.
+// Load bicycle-skeleton.pr, bicycle-drivetrain.pr and multi-system-interactions.pr.
+// Fixed stay axes lie at z=+/-0.14. Nominal annular housings have bore radius
+// .085 around a hub of radius .08. The ideal axle joint is an existing premise;
+// rolling bearing elements, attachment construction and the rest of the
+// bicycle's exclusive material pairs are not yet certified.
+{
+#rear-stay(p,q,z)=tube-between({%p@[1] %p@[2] %z},{%q@[1] %q@[2] %z},0.06,0.01)
+#rear-stays(j)={
+ rear-stay({-1.15 0},%j@[2],0.14)
+ rear-stay({-1.15 0},%j@[3],0.14)
+ rear-stay({-1.15 0},%j@[2],-0.14)
+ rear-stay({-1.15 0},%j@[3],-0.14)
+}
+#rear-hub-shape={{-1.3 0 -0.18}{-1.3 0 0.18}0.16 0.025}
+#rear-sprocket-shape={{-1.3 0 0.19}{-1.3 0 0.25}0.18 0.065}
+#rear-housing-plus={{-1.3 0 0.125}{-1.3 0 0.155}0.30 0.065}
+#rear-housing-minus={{-1.3 0 -0.155}{-1.3 0 -0.125}0.30 0.065}
+// Valid tubes, b along +Z; conservative bound using outer radius.
+#tube-below-clear(a,b)={
+ positive-reciprocal(**(%b@[1]@[3] -(%a@[1]@[3]) -(interaction-radius(%a))))
+ positive-reciprocal(**(%b@[1]@[3] -(%a@[2]@[3]) -(interaction-radius(%a))))
+}
+#tube-ahead-clear(a,b)={
+ positive-reciprocal(**(%a@[1]@[1] -(interaction-radius(%a)) -(%b@[1]@[1]) -(interaction-radius(%b))))
+ positive-reciprocal(**(%a@[2]@[1] -(interaction-radius(%a)) -(%b@[1]@[1]) -(interaction-radius(%b))))
+}
+// Both known axes along Z, same XY center.
+#coaxial-housing-clear(a,b)={
+ **(%a@[1]@[1] -(%b@[1]@[1]))=0
+ **(%a@[1]@[2] -(%b@[1]@[2]))=0
+ positive-reciprocal(**(interaction-radius(%a) -(%a@[4]) -(interaction-radius(%b))))
+}
+#rear-fork-clear(st)={
+ above-rim-clear(%st@[1],test-rim,0)
+ above-rim-clear(%st@[2],test-rim,0)
+ tube-below-clear(%st@[3],test-rim)
+ tube-below-clear(%st@[4],test-rim)
+ tube-ahead-clear(%st@[1],rear-hub-shape)
+ tube-ahead-clear(%st@[2],rear-hub-shape)
+ tube-ahead-clear(%st@[3],rear-hub-shape)
+ tube-ahead-clear(%st@[4],rear-hub-shape)
+ tube-below-clear(%st@[1],rear-sprocket-shape)
+ tube-below-clear(%st@[2],rear-sprocket-shape)
+ tube-below-clear(%st@[3],rear-sprocket-shape)
+ tube-below-clear(%st@[4],rear-sprocket-shape)
+ coaxial-housing-clear(rear-housing-plus,rear-hub-shape)
+ coaxial-housing-clear(rear-housing-minus,rear-hub-shape)
+ positive-reciprocal(**(rear-housing-plus@[1]@[3] -(test-rim@[2]@[3])))
+ positive-reciprocal(**(test-rim@[1]@[3] -(rear-housing-minus@[2]@[3])))
+ positive-reciprocal(**(rear-sprocket-shape@[1]@[3] -(rear-housing-plus@[2]@[3])))
+}
+// Join the two lateral stays to the existing central frame by transverse
+// sleeves, outside the swept rear-wheel radius. The crank bearing sleeve
+// is hollow; the full crank/frame interfaces still require modeling.
+#rear-bridge-lower={{-0.1 0.1 -0.14}{-0.1 0.1 0.14}0.15 0.01}
+#rear-bridge-upper={{-0.45 1.1 -0.14}{-0.45 1.1 0.14}0.12 0.02}
+#rear-bridge-clear={
+ tube-ahead-clear(rear-bridge-lower,test-rim)
+ tube-ahead-clear(rear-bridge-upper,test-rim)
+ tube-ahead-clear(rear-bridge-lower,rear-hub-shape)
+ tube-ahead-clear(rear-bridge-upper,rear-hub-shape)
+ tube-ahead-clear(rear-bridge-lower,rear-sprocket-shape)
+ tube-ahead-clear(rear-bridge-upper,rear-sprocket-shape)
+}
+#fork-checked-drive(c,r)={
+ %c %r
+ rear-fork-clear(rear-stays(prototype-junctions))
+ rear-bridge-clear
+ drive-candidate(%c,%r)
+}
+// The remaining four original frame tubes are unchanged. Display literals
+// are derived from the fixed endpoints; regenerate when the geometry changes.
+#corrected-frame(g,st)={
+ thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
+ parts:{
+    display-planar-segment(%g@[4],1.05948100502,0.33667481939,green)
+    display-planar-segment(%g@[5],1.56524758425,-1.10714871779,green)
+    display-planar-segment(%g@[6],1.76139149538,-1.45700431965,green)
+    display-planar-segment(%g@[7],0.5,0,green)
+    display-planar-segment(%st@[1],1.054751155486,-1.475844620452,green)
+    display-planar-segment(%st@[2],1.303840481041,-0.566729217524,green)
+    display-planar-segment(%st@[3],1.054751155486,-1.475844620452,green)
+    display-planar-segment(%st@[4],1.303840481041,-0.566729217524,green)
+    display-tube(rear-housing-plus@[1],{1.570796326794897 0 0},0.03,0.30,0.065,green)
+    display-tube(rear-housing-minus@[1],{1.570796326794897 0 0},0.03,0.30,0.065,green)
+    display-tube(rear-bridge-lower@[1],{1.570796326794897 0 0},0.28,0.15,0.01,green)
+    display-tube(rear-bridge-upper@[1],{1.570796326794897 0 0},0.28,0.12,0.02,green)
+ }
+}
+}

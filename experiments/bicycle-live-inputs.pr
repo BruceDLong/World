@@ -1,0 +1,12 @@
+// Ideal forward fixed-gear drivetrain on a stand. Position is crank turns.
+// Torque units are calibrated to give one crank turn/s² per unit at the crank.
+// A wheel torque acts through the rear/crank ratio. Each load persists until replaced.
+// Resistance applies only while moving or opposing a positive drive at rest.
+{
+ #drive-acceleration(n)=(.affine (rat-closed(0,1000) == %n) 1 0)
+ #rear-torque(n)=(.affine drive-acceleration(%n) 3 0)
+ #apply-torque(n)={"pedals" drive-acceleration(%n)}
+ #apply-wheel-torque(n)={"wheel" rear-torque(%n)}
+ #set-friction(n)={"friction" (.affine rear-torque(%n) -1 0)}
+ #apply-brakes(n)={"brakes" (.affine rear-torque(%n) -1 0)}
+}

@@ -1,0 +1,34 @@
+// Slipstream user file. Read this checkout directly with --world-dir.
+{game-scene:{
+ title:"Live bicycle drivetrain"
+ models:{"bicycle-scenes.pr" "bicycle-live-inputs.pr"}
+ inputs:{
+    %INSERT live:///rider
+    %INSERT live:///environment
+ }
+ input-examples:{"apply-torque(1/2)" "apply-torque(0)" "apply-brakes(1)" "apply-brakes(0)"
+                 "apply-wheel-torque(1/4)" "apply-wheel-torque(0)" "set-friction(1/8)" "set-friction(0)"}
+ forward-motion:{
+    channels:{"rider" "environment"}
+    loads:{"pedals" "wheel" "brakes" "friction"}
+    joint-gains:{1 3 3}
+ }
+ assembly:{raked-bike(0)}
+ surface-recipes:{{"tube" "bike-stock" {"length" "diameter" "gauge"}}
+                  {"roller-link-part" "link-stock" {"spacing"}}}
+ step-action:{
+    label:"Pedal ¼ turn"
+    joints:{
+        {{"pitched-crank"} {0 -1 0}}
+        {{"pitched-rear"} {0 -1 0}}
+        {{"raked-steering" "steered-blades" "prototype-wheel-mount"} {0 -1 0}}
+    }
+    initial:{0 0 0}
+    function:"pitched-step" arguments:{1/4}
+    motion-function:"pitch-progress"
+    checks:{"registered-chain-fit" "registered-pocket-fit"
+            "rear-tooth-bounds" "pitched-rear-clear(rear-stays(raked-junctions))"
+            "rake-check(raked-junctions,front-axle)"
+            "pitched-drive($state,(.affine $state@[1] 42 0))"}
+ }
+}}

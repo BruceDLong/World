@@ -43,29 +43,20 @@ test -f Resources/public/KernelKB.pr
 
 See the [Physical Modeling Cookbook](Cookbook/physical-foundations.md) (C01–C11)
 for exact rational geometry, attachment frames, rotating joints, and examples
-of operational and physical relationships. The kernel additions are ordinary
-Proteus models; the existing renderer-facing definitions are preserved.
+of operational and physical relationships.
 
-The examples under [examples/physical/](examples/physical/) are experimental
-models, not replacements for the installed cube and bicycle definitions:
+The public [bike model](public/Things/bike.pr) is imported by
+[Things.pr](public/Things/Things.pr) during World startup. Use `bike` for
+the assembled bicycle with raked steering, an 88-link chain, an overrunning
+rear hub and a rear brake. Its model sources and surface recipes are in
+[public/Things/Bicycle/](public/Things/Bicycle/).
 
-| Example | Purpose |
-| --- | --- |
-| frame-tubes.pr | Shared endpoints and frame closure |
-| rubix-core-tubes.pr | Six-spindle core geometry |
-| hinge-render.pr | Phase-driven rendering (requires the installed spindle model) |
-| bicycle-skeleton.pr | Frame, steering, wheels, saddle and handlebars |
-| bicycle-drivetrain.pr | Engaged motion, coasting and full drivetrain presentation |
-| bicycle-braking.pr | Momentum change, heat transfer and stationary hold |
-| collective-internal-motion.pr | Translation, rotation, internal vibration and energy |
-
-For bicycle experiments, load KernelKB.pr and then the skeleton, drivetrain,
-and braking documents in order as a private CLIP model. Render the bound
-individuals with their percent-prefixed names. For example, %drive-quarter
-shows the complete drivetrain after a quarter crank turn; %drive-steered is
-the stationary steered operational pose, including pedals and chain. The
-latter was added during the consolidation pass and still requires a live render
-check. It is not a curved-motion solver.
+Open the [experiment user files](experiments/) in local Slipstream. The
+[physical examples](examples/physical/) also cover frame closure
+(`frame-tubes.pr`), six-spindle cube geometry (`rubix-core-tubes.pr`),
+phase-driven rendering with the installed spindle model (`hinge-render.pr`),
+and internal motion and energy (`collective-internal-motion.pr`).
+Earlier bicycle and puck launch paths link to the current files.
 
 The December 2 CLIP tests verified many individual queries and actual renders
 against a private replacement kernel with installed imports. Full checkout

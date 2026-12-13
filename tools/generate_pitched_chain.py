@@ -6,7 +6,7 @@ rational data and the engagement relations; no generator runs while pedaling.
 from math import atan2, cos, dist, hypot, pi, sin, sqrt
 from pathlib import Path
 
-OUTPUT = Path(__file__).resolve().parents[1] / "examples/physical/bicycle-pitch-layout.pr"
+OUTPUT = Path(__file__).resolve().parents[1] / "public/Things/Bicycle/bicycle-pitch-layout.pr"
 REAR = (-1.3, 0)
 FRONT = (-0.1, 0.1)
 SPAN = 29

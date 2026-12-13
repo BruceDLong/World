@@ -1,0 +1,16 @@
+// Forward rolling resistance on level ground, equal resisting moment on each tire.
+// M=10 kg, R=0.65 m, N per tire=49.05 N; Crr=2.34/(49.05*0.65).
+// The loss vanishes at rest. This unpowered stop has no residual tire or clutch torque.
+{
+#rolling-moment=2.34
+#film-road-phases(v,l)=film-road-modes(%v,%l,
+ bike-road-phases(%v,{%l@[1] (.affine rolling-moment -1 %l@[2]) (.affine rolling-moment -1 %l@[3]) %l@[4]}))
+#film-road-modes(v,l,m)={
+ {"stopped" {0 0 0 0}
+  {{%v@[1] 0} {(.affine %v@[1] -1 0) 0} {%v@[2] 0} {(.affine %v@[2] -1 0) 0}
+   {%l@[1] 0} {(.affine %l@[1] -1 0) 0} {%l@[2] 0} {(.affine %l@[2] -1 0) 0}
+   {%l@[3] 0} {(.affine %l@[3] -1 0) 0}}
+  {"Stopped on level ground" {}} {0 0 0}}
+ %m@[1] %m@[2] %m@[3]
+}
+}

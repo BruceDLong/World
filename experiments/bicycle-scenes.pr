@@ -1,0 +1,34 @@
+// Action timelines and road or stand arrangements for the bicycle experiments.
+{
+// A stationary interval for clients which only inspect a discrete pose.
+#parked-interval(p)={T {0 (%p)} {1 (%p)}}
+// Exact signed action. Interpolate unwrapped coordinates before extracting
+// a render phase. Every click starts at the last committed endpoint.
+#pitch-progress(a,b,t,d)=segment-point(%a,%b,**(%t /(%d)+0))
+#pitch-anchor(previous,delta,f)={
+ (.affine %delta %f %previous@[1])
+ (.affine (.affine %delta 3 0) %f %previous@[2])
+ (.affine (.affine %delta 3 0) %f %previous@[3])
+}
+#pitched-step(previous,delta)={T
+ {0 (%previous)}
+ {0.2 pitch-anchor(%previous,%delta,1/12)}
+ {0.4 pitch-anchor(%previous,%delta,1/6)}
+ {0.6 pitch-anchor(%previous,%delta,1/4)}
+ {0.8 pitch-anchor(%previous,%delta,1/3)}
+ {1.0 pitch-anchor(%previous,%delta,5/12)}
+ {1.2 pitch-anchor(%previous,%delta,1/2)}
+ {1.4 pitch-anchor(%previous,%delta,7/12)}
+ {1.6 pitch-anchor(%previous,%delta,2/3)}
+ {1.8 pitch-anchor(%previous,%delta,3/4)}
+ {2.0 pitch-anchor(%previous,%delta,5/6)}
+ {2.2 pitch-anchor(%previous,%delta,11/12)}
+ {2.4 pitch-anchor(%previous,%delta,1)}
+}
+#road-bike-scene={thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
+ parts:{bike
+ road-block({0 -0.73 0},2,1.1,0.08,color:{hue:0,saturation:0,brightness:0.40})
+ road-block({0 -0.65 0.49},0.66,0.045,0.003,white)}}
+#stand-bike-scene={thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
+ parts:{bike}}
+}

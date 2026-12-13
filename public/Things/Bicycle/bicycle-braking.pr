@@ -1,0 +1,109 @@
+// Ideal straight-line braking and thermal-energy transfer.
+// Load over the draft KernelKB.pr, bicycle-skeleton.pr, bicycle-drivetrain.pr.
+// s={road-position speed accumulated-brake-heat}
+// j={road-travel brake-track-slip heat-transfer}
+// M is effective mass including rotating inertia, not necessarily actual mass.
+// The sliding law assumes forward motion, no tire slip, no driving, no cooling,
+// positive mass, duration, track/road ratio r and pad friction force f.
+// Check the admissible forward interval after solving; do not extrapolate
+// sliding friction through rest. Use held-brake for stationary intervals.
+{
+#brake-momentum(m,dt,r,f,v0,v1)={
+    **((.affine **(%v1 -(%v0)) %m 0)
+      +((.affine %f (.affine %r %dt 0) 0)))=0
+}
+#brake-transfer(j,r,f)={
+    %j
+    travel-coupling(%j@[1],%j@[2],%r)
+    travel-coupling(%j@[2],%j@[3],%f)
+}
+#braking-step(a,b,j,m,dt,r,f)={
+    %a %b %j
+    brake-momentum(%m,%dt,%r,%f,%a@[2],%b@[2])
+    **(%b@[1] -(%a@[1])
+       -((.affine **(%a@[2] +(%b@[2])) (.affine %dt 1/2 0) 0)))=0
+    **(%b@[1] -(%a@[1]) -(%j@[1]))=0
+    brake-transfer(%j,%r,%f)
+    **(%b@[3] -(%a@[3]) -(%j@[3]))=0
+}
+// Illustrative fixed parameter experiment: M=2, dt=2, r=1/4, f=4.
+// In a forward T-history use %? for changing unknown state readings.
+#braking-history(h,j)={
+    %h %j
+    braking-step(%h@[1],%h@[2],%j@[1],2,2,1/4,4)
+    braking-step(%h@[2],%h@[3],%j@[2],2,2,1/4,4)
+    braking-step(%h@[3],%h@[4],%j@[3],2,2,1/4,4)
+}
+#forward-braking-check(a,b)=(rat-closed(0,%a@[2]) ==: %b@[2])
+// At rest with no net external driving load: no sliding, no heat generation.
+// Static friction is not assumed to equal the sliding friction force.
+#held-brake(a,b,j)={
+    %a %b %j
+    %a@[2]=0
+    %b@[2]=0
+    **(%b@[1] -(%a@[1]))=0
+    **(%b@[3] -(%a@[3]))=0
+    %j@[1]=0
+    %j@[2]=0
+    %j@[3]=0
+}
+#ride-kinetic(s,m)=(.affine (.affine %s@[2] %s@[2] 0) (.affine %m 1/2 0) 0)
+#ride-energy(s,m)=**(ride-kinetic(%s,%m) +(%s@[3]))
+#brake-energy-check(h,e)={
+    %e {T (%e)| ride-energy(%h@[1],2) ride-energy(%h@[2],2) ride-energy(%h@[3],2) ride-energy(%h@[4],2)}
+}
+// A total heat-transfer reading does not determine the partition by itself.
+#brake-heat-partition(q,rotor,pads)={%q %rotor %pads **(%rotor +(%pads))=%q}
+
+// Presentation only: rotor and wheel share a phase; caliper is fixed in
+// the mount's frame. Tubes are temporary shape stand-ins. Pad gap is supplied
+// independently; this model does not derive friction from gap, load or material.
+#brake-rotor-view(ph)={
+    thing:{location:{xLoc:0,yLoc:0,zLoc:0},
+           orientation:{xRot:0,yRot:(bicycle-quarter-turn-radians@[**((.affine %ph 1 0) +1)]),zRot:0}},
+    parts:{
+        display-tube({0 -0.24 0},{0 0 0},0.04,0.38,0.075,gray)
+        display-tube({0 -0.22 0},{0 0 -1.57079632679},0.16,0.035,0.006,red)
+        display-tube({-0.16 -0.22 0},{0 0 -1.57079632679},0.16,0.035,0.006,gray)
+        display-tube({0 -0.22 -0.16},{1.57079632679 0 0},0.32,0.035,0.006,gray)
+    }
+}
+#brake-caliper-view(gap)={
+    thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
+    parts:{
+        display-tube({0.155 **(-0.28 -(%gap)) 0},{0 0 0},0.04,0.09,0.03,red)
+        display-tube({0.155 **(-0.20 +(%gap)) 0},{0 0 0},0.04,0.09,0.03,red)
+        display-tube({0.245 -0.32 0},{0 0 0},0.20,0.07,0.02,blue)
+        display-tube({0.155 -0.32 0},{0 0 -1.57079632679},0.09,0.055,0.012,blue)
+        display-tube({0.155 -0.12 0},{0 0 -1.57079632679},0.09,0.055,0.012,blue)
+    }
+}
+#rear-braked-wheel(p,ph,gap)={
+    thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},
+           orientation:{xRot:1.57079632679,yRot:0,zRot:0}},
+    parts:{
+        prototype-rotor(%ph)
+        brake-rotor-view(%ph)
+        brake-caliper-view(%gap)
+        display-tube({0 0.19 0},{0 0 0},0.06,0.18,0.065,gray)
+    }
+}
+// Body-relative presentation of the straight coasting/braking experiment.
+// x is the cumulative road travel, not an independently set wheel phase.
+// Circumference 4 is a calibration, not derived from the illustrative mesh.
+#braking-bike-view(x,gap)={
+    thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}},
+    parts:{
+        prototype-frame(prototype-frame-geometry(prototype-junctions))
+        prototype-seat(prototype-junctions@[3])
+        prototype-fork(prototype-junctions@[4],0,turns-to-quarter-phase(**(%x /4+0)))
+        rear-braked-wheel(prototype-junctions@[1],turns-to-quarter-phase(**(%x /4+0)),%gap)
+        crank-assembly(prototype-junctions@[2],*4+0)
+        chain-display
+    }
+}
+#brake-released-view=rear-braked-wheel({0 0 0},*4+0,0.03)
+#brake-engaged-view=rear-braked-wheel({0 0 0},*4+1,0)
+#braking-bike-initial=braking-bike-view(0,0.03)
+#braking-bike-stopped=braking-bike-view(9,0)
+}

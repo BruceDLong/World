@@ -1,6 +1,6 @@
 # Pitched bicycle with raked steering
 
-The private game scene is [bicycle-pitched-game.pr](../examples/physical/bicycle-pitched-game.pr).
+The private game scene is [bicycle-pitched-game.pr](../experiments/bicycle-pitched-game.pr).
 It extends the [closed-chain experiment](bicycle-rear-fork-and-chain.md). The earlier bike,
 saved experiment, and original frame/rim interference witness remain available.
 
@@ -52,29 +52,17 @@ clearance is certified.
 
 ## Run and verify
 
-Start a private CLIP game with `viewer_open_game`. Pass this scene as `source`
-with `source_path="bicycle-pitched-game.pr"`. The `files` map uses the base
-names in the scene's `models` list. Supply the World files from
-`examples/physical/`, the draft's `public/KernelKB.pr` as `KernelKB.pr`, and
-the existing ProteusLab `models/games/bicycle-surfaces.pr` for the shared tube
-surface recipe. This creates a separate game session. Open the `viewer_url`
-returned by CLIP. The built-in preset continues to open the earlier bicycle.
+Open [the pitched-drive scene](../experiments/bicycle-pitched-game.pr) in
+local Slipstream with this checkout as `--world-dir`. Each quarter-turn
+publishes 13 exact states spaced 0.2 seconds apart. At 0.3 seconds the sample
+from rest is (1/32, 3/32, 3/32) turns. The endpoint is (1/4, 3/4, 3/4) turns
+and chain travel is 10.5 pitches. Each further stroke consumes that endpoint.
 
-The scene declares its default Pedal action, guards and continuous motion
-function. Preview the default action with `viewer_action` in `preview` mode.
-The scene supplies 13 exact S-states, 0.2 seconds apart. At 0.3 seconds the
-sample from rest is (1/32, 3/32, 3/32) turns. Commit the proposal on the parent
-to finish at (1/4, 3/4, 3/4). The chain travels 10.5 pitches. Further strokes
-consume that endpoint. To exercise reverse motion, preview
-`pitched-step($start,-1/4)` with the same scene checks.
-
-From the World checkout, run the regression with an existing native worker
-and its tube recipe. It stages the World files in a temporary directory.
+From the World checkout, run the regression against the native worker. It
+stages the public model tree and the experiment in a temporary directory.
 
 ```sh
-python3 tests/check_pitched_bicycle.py \
-  "$PROTEUS/LocalBuild/proteus-game" \
-  "$PROTEUS/Examples/ProteusLab/models/games/bicycle-surfaces.pr"
+python3 tests/check_pitched_bicycle.py "$PROTEUS/LocalBuild/proteus-game"
 ```
 
 The regression checks two successive default strokes and a reverse stroke,

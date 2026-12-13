@@ -1,0 +1,20 @@
+{game-scene:{
+ title:"Near miss"
+ initial-camera:{0 1.34 0.66}
+ models:{"puck-contact.pr"}
+ inputs:{%INSERT live:///rider
+ }
+ input-examples:{"puck-launch(1)"}
+ model-motion:{
+    channels:{"rider"} loads:{"push"}
+    coordinates:{"A-x" "A-z" "B-x" "B-z"} rate-units:{"m/s" "m/s" "m/s" "m/s"} readings:{}
+    reset:"puck-input" phases:"flight-clear" impacts:"impact-clear"
+    bindings:{{"linear" 1 1} {"linear" 2 1} {"linear" 3 1} {"linear" 4 1}}
+ }
+ assembly:{puck-pair(clear-lane)}
+ surface-recipes:{{"tube" "bike-stock" {"length" "diameter" "gauge"}}}
+ step-action:{label:"Hold pose" joints:{
+    {{"moving-puck"} {1 0 0}} {{"moving-puck"} {0 0 1}}
+    {{"target-puck"} {1 0 0}} {{"target-puck"} {0 0 1}}}
+    initial:{0 0 0 0} function:"puck-still" arguments:{}}
+}}

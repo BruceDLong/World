@@ -1,6 +1,6 @@
 # Road contact and rear freewheel
 
-Open `examples/physical/bicycle-road-game.pr` or `bicycle-stand-game.pr` with the
+Open `experiments/bicycle-road-game.pr` or `bicycle-stand-game.pr` with the
 native Slipstream viewport that supports `model-motion`. Both use the pitched
 bicycle geometry. The rear sprocket has its own joint and follows the chainring
 at 3:1 even when the rear rim overruns it. The link meshes depict the fitted pose.
@@ -54,7 +54,7 @@ These are illustrative parameters in `bicycle-ground-motion.pr`.
 
 Run the native D-Bus/GTK regression from the Slipstream draft with
 `xvfb-run -a dbus-run-session -- /usr/bin/python3 Tests/check_ground_motion.py /path/to/World`.
-For a visible window, launch `Slipstream --world-dir /path/to/World --user-file /path/to/World/examples/physical/bicycle-road-game.pr`
+For a visible window, launch `Slipstream --world-dir /path/to/World --user-file /path/to/World/experiments/bicycle-road-game.pr`
 from its LocalBuild directory on the desktop.
 
 ## Rear-brake and skid experiment
