@@ -5,6 +5,7 @@
 // Body = {initial x, initial z, support radius, mass}.
 #puck-a={-1.5 0 0.5 1}
 #straight-lane={0.5 0 0.5 1}
+#heavy-lane={0.5 0 0.5 2}
 #offset-lane={0.5 0.6 0.5 1}
 #clear-lane={0.5 1.05 0.5 1}
 #puck-diff(a,b)=(.affine %b -1 %a)
@@ -43,6 +44,8 @@
  parts:{moving-puck(puck-a) target-puck(%b)}}
 #flight-straight(q,v,l)=puck-flight(puck-sweep(%q,%v,puck-a,straight-lane))
 #impact-straight(q,v,l)=puck-impact(%v,puck-a,straight-lane,puck-sweep(%q,%v,puck-a,straight-lane),1)
+#flight-heavy(q,v,l)=puck-flight(puck-sweep(%q,%v,puck-a,heavy-lane))
+#impact-heavy(q,v,l)=puck-impact(%v,puck-a,heavy-lane,puck-sweep(%q,%v,puck-a,heavy-lane),1)
 #flight-offset(q,v,l)=puck-flight(puck-sweep(%q,%v,puck-a,offset-lane))
 #impact-offset(q,v,l)=puck-impact(%v,puck-a,offset-lane,puck-sweep(%q,%v,puck-a,offset-lane),1)
 #flight-clear(q,v,l)=puck-flight(puck-sweep(%q,%v,puck-a,clear-lane))
