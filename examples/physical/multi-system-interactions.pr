@@ -1,0 +1,112 @@
+// Experimental multi-system interaction relations. Load over KernelKB.pr
+// with the physical-foundations vocabulary. No render mesh is a physical
+// collision shape. All finite tube inputs use exact endpoints in one frame.
+// t = {axis-start axis-end outside-diameter radial-wall-thickness}.
+// Tube geometry must be valid (positive length and 0<gauge<radius).
+{
+#interaction-square(x)=(.affine %x %x 0)
+#interaction-radius(t)=(.affine %t@[3] 1/2 0)
+#tube-core-radial(t,e)=rat-closed(
+ interaction-square(**(interaction-radius(%t) -(%t@[4]) +(%e))),
+ interaction-square(**(interaction-radius(%t) -(%e))))
+// Positive erosion e, supplied perpendicular projection parameter u.
+// The point must be at least e inside all four radial/end boundaries.
+// Require valid tube geometry, e>0, e<=gauge/2.
+#tube-core-witness(t,p,u,e)={
+ %p %u %e
+ positive-reciprocal(%e)
+ positive-reciprocal(**(interaction-radius(%t) -(%t@[4])))
+ positive-reciprocal(separation-squared(%t@[1],%t@[2]))
+ (rat-closed(0,(.affine %t@[4] 1/2 0)) ==: %e)
+ (proportion ==: %u)
+ dot3(physical-offset(%t@[1],%t@[2]),physical-offset(segment-point(%t@[1],%t@[2],%u),%p))=0
+ (rat-closed(interaction-square(%e),separation-squared(%t@[1],%t@[2])) ==: separation-squared(%t@[1],segment-point(%t@[1],%t@[2],%u)))
+ (rat-closed(interaction-square(%e),separation-squared(%t@[1],%t@[2])) ==: separation-squared(%t@[2],segment-point(%t@[1],%t@[2],%u)))
+ (tube-core-radial(%t,%e) ==: separation-squared(segment-point(%t@[1],%t@[2],%u),%p))
+}
+#material-overlap-witness(a,b,p,u,v,e)={
+ %p %e
+ tube-core-witness(%a,%p,%u,%e)
+ tube-core-witness(%b,%p,%v,%e)
+}
+// i=1: witnessed interior overlap; i=0: witnessed separation.
+// A failed witness does NOT establish the opposite value. Unknown means
+// unchecked; a request to advance is not evidence of geometric separation.
+#overlap-observation(a,b,p,u,v,e,i)={
+ %i
+ material-overlap-witness(%a,%b,%p,%u,%v,%e)
+ %i=1
+}
+// Special sufficient separation certificate for valid tubes: first axis
+// in a constant-z plane; second axis along +Z; first entirely above second.
+#tube-z-clearance(a,b)=**(%a@[1]@[3] -(interaction-radius(%a)) -(%b@[2]@[3]))
+#above-rim-clear(a,b,i)={
+ %i
+ **(%a@[1]@[3] -(%a@[2]@[3]))=0
+ **(%b@[1]@[1] -(%b@[2]@[1]))=0
+ **(%b@[1]@[2] -(%b@[2]@[2]))=0
+ positive-reciprocal(**(%b@[2]@[3] -(%b@[1]@[3])))
+ positive-reciprocal(tube-z-clearance(%a,%b))
+ %i=0
+}
+// This is a required constraint, NOT a collision detector. A caller must
+// supply independent complete evidence; imposing i=0 alone cannot prove it.
+#admit-exclusive-pair(i)={%i %i=0}
+#drive-candidate(c,r)={%c %r travel-coupling(%c,%r,3)}
+
+// Reproduction from the Dec 10 Slipstream-bicycle preset inspected Dec 12.
+// Lower frame support and rear rim from the exact model dimensions.
+// The rational test point lies within BOTH hollow walls. The wheel rim
+// is axisymmetric, so its occupied region is invariant under axle rotation.
+#test-support={{-13/10 0 0} {-1/10 1/10 0} 23/200 9/500}
+#test-rim={{-13/10 0 -13/200} {-13/10 0 13/200} 13/10 17/200}
+#test-witness={-7/10 1/20 1/20}
+#test-obstructed-drive(c,r,i)={
+ %c %r %i
+ drive-candidate(%c,%r)
+ overlap-observation(test-support,test-rim,test-witness,1/2,23/26,1/250,%i)
+ admit-exclusive-pair(%i)
+}
+// Counterfactual single-pair control, not a repair of the actual bicycle.
+#test-offset-support={{-13/10 0 1/5} {-1/10 1/10 1/5} 23/200 9/500}
+#test-separated-drive(c,r,i)={
+ %c %r %i
+ drive-candidate(%c,%r)
+ above-rim-clear(test-offset-support,test-rim,%i)
+ admit-exclusive-pair(%i)
+}
+
+// Contact is not penetration. First impulse experiment: two massive
+// participants touching on a normal line, known positive masses, approaching
+// at impact, no external impulse, perfectly inelastic normal restitution.
+// Participant S-state = {normal-position momentum mass}.
+// a,b are before; c,d after; j is one shared impulse, h is support distance.
+// Only an instantaneous normal event, not a continuous collision solver.
+#normal-speed(s)=**(%s@[2] /(%s@[3])+0)
+#incoming-normal-speed(a,b)=(.affine normal-speed(%b) -1 normal-speed(%a))
+#normal-impact(a,b,c,d,j,h)={
+ %a %b %c %d %j
+ **(%b@[1] -(%a@[1]) -(%h))=0
+ **(%c@[1] -(%a@[1]))=0
+ **(%d@[1] -(%b@[1]))=0
+ **(%c@[3] -(%a@[3]))=0
+ **(%d@[3] -(%b@[3]))=0
+ **(%c@[2] -(%a@[2]) +(%j))=0
+ **(%d@[2] -(%b@[2]) -(%j))=0
+ **(normal-speed(%c) -(normal-speed(%d)))=0
+}
+#approaching-impact(a,b,c,d,j,h)={
+ %j
+ positive-reciprocal(%a@[3])
+ positive-reciprocal(%b@[3])
+ positive-reciprocal(%h)
+ positive-reciprocal(incoming-normal-speed(%a,%b))
+ normal-impact(%a,%b,%c,%d,%j,%h)
+}
+// Shared T-list: each S-state has two simultaneous participant descriptions.
+// Known-state validation works; the unknown compound T-state probe was partial.
+#pair-impact(h,j,sep)={%h %j approaching-impact(%h@[1]@[1],%h@[1]@[2],%h@[2]@[1],%h@[2]@[2],%j,%sep)}
+#normal-kinetic(s)=**((.affine %s@[2] %s@[2] 0) /((.affine %s@[3] 2 0))+0)
+#pair-kinetic(a,b)=(.affine normal-kinetic(%a) 1 normal-kinetic(%b))
+#impact-internal-gain(a,b,c,d)=(.affine pair-kinetic(%c,%d) -1 pair-kinetic(%a,%b))
+}
