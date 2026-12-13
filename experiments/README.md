@@ -10,6 +10,7 @@ absolute path to the World checkout and the user file you want to open.
 | User file | What to try |
 | --- | --- |
 | [bike.pr](bike.pr) | Inspect the assembled public `bike`. |
+| [bicycle-chain-game.pr](bicycle-chain-game.pr) | Follow the cyan link as it picks up and releases load on both sprockets. The readout shows its tooth force in newtons. |
 | [bicycle-road-game.pr](bicycle-road-game.pr) | Apply torque to the pedals or either axle on a level road. |
 | [bicycle-stand-game.pr](bicycle-stand-game.pr) | Turn each wheel independently on the stand. |
 | [bicycle-coast-game.pr](bicycle-coast-game.pr) | Apply pedal torque, set it to zero and hold the pedals. Watch rolling resistance bring the bike to rest. |

@@ -1,0 +1,32 @@
+// Drive-side bench view of the same chain, chainring and rear cog used on the bike.
+{game-scene:{
+ title:"Bicycle chain under load"
+ initial-camera:{0 0.06 1.06}
+ models:{"bicycle-scenes.pr"}
+ inputs:{
+    %INSERT live:///rider
+ }
+ input-examples:{"apply-pedal-torque(12)" "apply-rear-torque(-4)" "apply-pedal-torque(0)"
+                 "apply-rear-torque(0)" "hold-pedals()" "release-pedals()"}
+ model-motion:{
+    channels:{"rider"} loads:{"pedals" "rear" "front" "hold"}
+    coordinates:{"crank" "rear-wheel" "front-wheel" "frame"}
+    rate-units:{"rad/s" "rad/s" "rad/s" "m/s"}
+    readings:{"rear-ground-force" "front-ground-force" "clutch-torque"}
+    reset:"bike-input-velocity" phases:"bike-stand-phases"
+    bindings:{{"radians" 1 1} {"radians" 1 3} {"radians" 1 0}}
+    articulated-loops:{{3 1 42 "working-chain-display" "clutch-torque"}}
+ }
+ assembly:{chain-bench}
+ surface-recipes:{{"tube" "bike-stock" {"length" "diameter" "gauge"}}
+                  {"roller-link-part" "link-stock" {"spacing"}}}
+ step-action:{
+    label:"Hold pose"
+    joints:{
+        {{"working-crank"} {0 -1 0}}
+        {{"freehub-sprocket"} {0 -1 0}}
+        {{"pitched-links"} {0 0 1}}
+    }
+    initial:{0 0 0} function:"parked-interval" arguments:{}
+ }
+}}

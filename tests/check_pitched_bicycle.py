@@ -16,8 +16,8 @@ SCENE = "bicycle-pitched-game.pr"
 
 
 @contextmanager
-def worker(binary, public):
-    with subprocess.Popen([binary, public, SCENE], cwd=public.parent, stdin=subprocess.PIPE,
+def worker(binary, public, scene=SCENE, actions=("Pedal ¼ turn",)):
+    with subprocess.Popen([binary, public, scene], cwd=public.parent, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True) as process:
         def call(op, **kwargs):
             process.stdin.write(json.dumps({"op": op, **kwargs}) + "\n")
@@ -26,7 +26,7 @@ def worker(binary, public):
 
         try:
             state = json.loads(process.stdout.readline())
-            assert state.get("actions") == ["Pedal ¼ turn"], state
+            assert state.get("actions") == list(actions), state
             yield call, state
         finally:
             process.stdin.close()

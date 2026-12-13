@@ -25,10 +25,11 @@
  {(.affine %fr -1 %limit) 0} {(.affine %fr 1 %limit) 0}
  {(.affine %ff -1 %limit) 0} {(.affine %ff 1 %limit) 0}
 }
+#bike-load-guards(t,k)={%t@[1] %t@[2] %t@[3] %t@[4] %k@[1] %k@[2] %k@[3]}
 #bike-phase(label,p,road,ac,ar,af,k,guards,fr,ff)={
  %label {%ac %ar %af (.affine %ar (.affine %road %p.radius 0) 0)}
- %guards {"Tire force exceeds available static grip"
-          traction-guards(%fr,%ff,(.affine %p.normal-load %p.static-friction 0))}
+ %guards {"Load exceeds tire static grip or roller bearing capacity"
+          bike-load-guards(traction-guards(%fr,%ff,(.affine %p.normal-load %p.static-friction 0)),chain-capacity(%k))}
  {%fr %ff %k}
 }
 // Each wheel obeys I*alpha = applied torque - R*F, including the rear

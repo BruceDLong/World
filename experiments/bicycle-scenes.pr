@@ -31,4 +31,6 @@
  road-block({0 -0.65 0.49},0.66,0.045,0.003,white)}}
 #stand-bike-scene={thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
  parts:{bike}}
+#chain-bench={thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
+ parts:{working-crank(raked-junctions@[2]) freehub-sprocket(raked-junctions@[1]) pitched-links}}
 }

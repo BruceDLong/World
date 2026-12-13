@@ -9,6 +9,7 @@
 %INSERT /Bicycle/bicycle-pitched-drive.pr
 %INSERT /Bicycle/bicycle-raked-assembly.pr
 %INSERT /Bicycle/bicycle-pitch-layout.pr
+%INSERT /Bicycle/bicycle-loaded-chain.pr
 %INSERT /Bicycle/bicycle-ground-motion.pr
 %INSERT /Bicycle/bicycle-freehub.pr
 %INSERT /Bicycle/bicycle-braking.pr

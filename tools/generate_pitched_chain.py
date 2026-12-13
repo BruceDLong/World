@@ -3,7 +3,7 @@
 Emit rounded coordinates for the rest pose. Proteus evaluates the resulting
 rational data and the engagement relations; no generator runs while pedaling.
 """
-from math import atan2, cos, dist, hypot, pi, sin, sqrt
+from math import acos, atan2, cos, dist, hypot, pi, sin, sqrt
 from pathlib import Path
 
 OUTPUT = Path(__file__).resolve().parents[1] / "public/Things/Bicycle/bicycle-pitch-layout.pr"
@@ -57,9 +57,43 @@ def layout():
         angle = atan2(-(b[0]-a[0]), b[1]-a[1])
         lines.append(f"    roller-link(roller-sites@[{i+1}],{number(angle)},{i%2})")
     lines.append("}}")
+    # Circular wraps, straight spans and a one-pitch tangent blend at each end.
+    # Each row starts at its registered roller and ends at the next row's start.
+    lines.append("#working-chain-route={")
+    for first, count, kind in [(0,1,"exit"),(1,27,"line"),(28,1,"entry"),(29,23,"arc"),
+                               (52,1,"exit"),(53,27,"line"),(80,1,"entry"),(81,7,"arc")]:
+        a = complex(*sites[first])
+        end = complex(*sites[(first+count) % len(sites)])
+        center, teeth = (FRONT, 42) if first in (28,29,52) else (REAR, 14)
+        def xy(z):
+            return point((z.real, z.imag, 0.22))
+        args = ""
+        if kind == "arc":
+            args = f" {xy(complex(*center))} -{count}/{teeth}"
+        elif kind in ("entry", "exit"):
+            chord = end-a
+            tangent = -2j*pi/teeth * ((a if kind == "exit" else end)-complex(*center))
+            c1 = a + (tangent if kind == "exit" else chord)/3
+            c2 = end - (chord if kind == "exit" else tangent)/3
+            args, kind = f" {xy(c1)} {xy(c2)}", "cubic"
+        lines.append(f'    {{{count} {xy(a)} "{kind}"{args}}}')
+    lines.append("}")
     for name, teeth, center, start in [("front", 42, FRONT, alpha), ("rear", 14, REAR, -beta)]:
         radius = pitch / (2 * sin(pi / teeth))
         lines.append(f"#{name}-root-radius={number(radius - 0.014)}")
+        # Seat the working flank against a 9 mm roller and a 10.5 mm peg.
+        peg_radius, contact = radius-0.008, 0.0195
+        angle = acos((radius**2 + peg_radius**2 - contact**2)/(2*radius*peg_radius))
+        # Local +Y rotation is clockwise after the axle's X mount rotation
+        # in the authored Euler convention.
+        rotation = (1 if name == "front" else -1) * (pi/teeth-angle)
+        arm = radius*peg_radius*sin(angle)/contact
+        lines += [f"#{name}-flank-arm={number(arm)}",
+                  f"#working-{name}-cog={{thing:{{location:{{xLoc:0,yLoc:0,zLoc:0}},"
+                  f"orientation:{{xRot:0,yRot:{number(rotation)},zRot:0}}}}, parts:{{{name}-cog}}}}"]
+        entry, span = (29,23) if name == "front" else (81,7)
+        weights = [f"1/{span-1}" if 0 < (i-entry)%len(sites) < span else "0" for i in range(len(sites))]
+        lines.append(f"#{name}-load-shares={{" + " ".join(weights) + "}")
         # Peg centres at mid-tooth phase. A seated roller lies between two pegs.
         pegs = [polar(center, radius-0.008, start-2*pi*(i+0.5)/teeth) for i in range(teeth)]
         lines.append(f"#{name}-tooth-centers={{")

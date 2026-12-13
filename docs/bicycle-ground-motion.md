@@ -3,7 +3,7 @@
 Open `experiments/bicycle-road-game.pr` or `bicycle-stand-game.pr` with the
 native Slipstream viewport that supports `model-motion`. Both use the pitched
 bicycle geometry. The rear sprocket has its own joint and follows the chainring
-at 3:1 even when the rear rim overruns it. The link meshes depict the fitted pose.
+at 3:1 even when the rear rim overruns it. In the live scenes each rigid link travels with its own roller. The cyan link identifies material link 29. Its readout gives the current tooth normal force in newtons.
 
 The rider stream accepts `apply-pedal-torque(n)`, `apply-rear-torque(n)` and
 `apply-front-torque(n)`. Each signed torque in N·m persists until replaced.
@@ -35,7 +35,40 @@ These are illustrative parameters in `bicycle-ground-motion.pr`.
 - Each tire has an assumed fixed 49.05 N normal load and a static coefficient
   of 0.6. An input requiring more grip is rejected before it replaces the prior
   live loads. Skid, pitching, load transfer, drag, rolling resistance and
-  tooth-level contact dynamics are outside this experiment.
+  impact and elastic deformation are outside this experiment.
+
+## Roller pickup and release
+
+Open `experiments/bicycle-chain-game.pr` for a close drive-side view. Send
+`apply-pedal-torque(12)` from rest, then `apply-rear-torque(-4)` once the
+chain is moving. The stand maintains that speed and transfers 4 N·m to the
+rear axle. Send `apply-rear-torque(0)`, `apply-pedal-torque(0)`, then
+`hold-pedals()` to unload and stop the chain while the rear wheel coasts.
+
+The front working face pushes a 9 mm roller and the rear face receives its
+reaction. Both pegs have 10.5 mm radius. The generated gear clocking places
+each seated roller at 19.5 mm center distance from its working peg. The
+chain follows circular wraps, straight spans and one-pitch tangent blends.
+The plate eye spacing is fixed. Its 4.2 mm bore gives the following 4 mm pin
+0.2 mm radial clearance. In a 513-position sweep the largest pin offset was
+0.1323 mm.
+
+This is a quasistatic, guided contact model. The working flanks start seated.
+The model assumes equal load shares on the interior rollers. A roller picks
+up its share over the first pitch of each wrap and sheds it over the last.
+For example, at half a pitch of travel, pin 29 carries half an interior
+share on front peg 41. The shares sum to one at every phase. Normal force
+times its geometric moment arm supplies the crank and rear torques at a
+3:1 ratio. The example uses an 80 N per-roller limit. Exceeding it rejects
+the new input. An overrunning clutch gives zero transmitted torque and tooth
+load. Warmer links carry more load. The cyan marker retains its color.
+
+`pin-flank-forces(pin,travel,k)` returns the two forces in front/rear order
+for signed pitch travel and a forward transmitted torque in N·m.
+`front-working-contact` and `rear-working-contact` check the individual tooth ID, seated position and supplied normal force together.
+Slack-side sag, impact at pickup, elastic load distribution, wear and
+derailment remain open. The original fixed-gear 13-state experiment retains
+its registered pose for comparison.
 
 ## Native acceptance cases
 

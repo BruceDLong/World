@@ -46,11 +46,13 @@
         rear-cog
         display-tube({0.61 -0.09 0},{0 0 0},0.18,0.11,0.052,orange)}
 }
-#pitched-crank(p)={
+#pitched-crank(p)=crank-with-cog(%p,front-cog)
+#working-crank(p)=crank-with-cog(%p,working-front-cog)
+#crank-with-cog(p,cog)={
  thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},orientation:{xRot:1.570796326794897,yRot:0,zRot:0}}
  parts:{
     display-tube({0 -0.29 0},{0 0 0},0.58,0.12,0.018,gray)
-    front-cog
+    (%cog)
     display-tube({0 0.25 0},{0 0 -1.57079632679},0.36,0.09,0.012,red)
     display-tube({0 -0.25 0},{0 0 1.57079632679},0.36,0.09,0.012,blue)
     display-tube({0.36 0.25 0},{0 0 0},0.20,0.16,0.065,red)

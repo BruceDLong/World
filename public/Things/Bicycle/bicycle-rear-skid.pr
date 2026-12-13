@@ -11,9 +11,10 @@
 #skid-rolling(m,v,gap,b)={
  %m@[1] %m@[2]
  %m@[3]
- {"Rolling requires matched tire and road speeds within static grip"
+ {"Rolling requires matched tread speed, static grip and roller capacity"
   {{%gap 0} {(.affine %gap -1 0) 0} {%v@[4] %m@[2]@[4]}
-   %m@[4]@[2]@[1] %m@[4]@[2]@[2] %m@[4]@[2]@[3] %m@[4]@[2]@[4]}} {%m@[5]@[1] %m@[5]@[2] %m@[5]@[3] %b}
+   %m@[4]@[2]@[1] %m@[4]@[2]@[2] %m@[4]@[2]@[3] %m@[4]@[2]@[4]
+   %m@[4]@[2]@[5] %m@[4]@[2]@[6] %m@[4]@[2]@[7]}} {%m@[5]@[1] %m@[5]@[2] %m@[5]@[3] %b}
 }
 #skid-modes(v,l,p,b,gap,m,fr,a,af,ff,ar)={
  {"stopped" {0 0 0 0}

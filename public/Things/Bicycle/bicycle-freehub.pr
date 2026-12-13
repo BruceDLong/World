@@ -9,7 +9,7 @@
 }
 #freehub-sprocket(p)={
  thing:{location:{xLoc:(%p@[1]),yLoc:(%p@[2]),zLoc:(%p@[3])},orientation:{xRot:1.570796326794897,yRot:0,zRot:0}}
- parts:{rear-cog}
+ parts:{working-rear-cog}
 }
 #freehub-bike={
  thing:{location:{xLoc:0,yLoc:0,zLoc:0},orientation:{xRot:0,yRot:0,zRot:0}}
@@ -19,7 +19,7 @@
     raked-steering(raked-junctions@[4],0)
     freehub-wheel(raked-junctions@[1])
     freehub-sprocket(raked-junctions@[1])
-    pitched-crank(raked-junctions@[2])
+    working-crank(raked-junctions@[2])
     pitched-links
  }
 }

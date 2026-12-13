@@ -1,0 +1,34 @@
+// Forward working flanks of the closed 42/14 drive. All IDs are zero-based.
+// K is the torque carried into the rear clutch. A freewheeling rim has K=0.
+{
+#front-normal-total(k)=bike-ratio((.affine %k 3 0),front-flank-arm)
+#rear-normal-total(k)=bike-ratio(%k,rear-flank-arm)
+// Neighboring registered force shares interpolate continuously in pitch travel.
+// At each tangent the entering or leaving roller has zero share. The interior
+// rollers share equally. Shifting the whole loop preserves a unit sum per cog.
+#flank-share(weights,i,f)=(.affine **(%weights@[(.affine link-end(%i) 1 1)] -(%weights@[(.affine %i 1 1)]))
+                                   %f %weights@[(.affine %i 1 1)])
+#chain-share(weights,u)=flank-share(%weights,**((.affine %u 1 0) -(cyclic-coordinate(%u,1))),cyclic-coordinate(%u,1))
+#pin-flank-forces(pin,travel,k)=pin-forces-at(pin-phase(%pin,%travel),%k)
+#pin-forces-at(u,k)={(.affine chain-share(front-load-shares,%u) front-normal-total(%k) 0)
+                      (.affine chain-share(rear-load-shares,%u) rear-normal-total(%k) 0)}
+// The trailing peg pushes at the chainring and the leading peg resists at the cog.
+#front-working-flank(pin,peg,s,turn,u)=front-seat(%pin,cyclic-coordinate((.affine whole-state(42,%peg) 1 1),42),%s,%turn,%u)
+#rear-working-flank(pin,peg,s,turn,u)=rear-seat(%pin,%peg,%s,%turn,%u)
+// Illustrative normal bearing limit in N per roller, with 22 and 6 full shares.
+#roller-bearing-limit=80
+#front-working-contact(pin,peg,s,turn,u,k,force)={
+ front-working-flank(%pin,%peg,%s,%turn,%u)
+ (rat-closed(0,roller-bearing-limit) ==: %force)
+ **((.affine pin-flank-forces(%pin,%s,%k)@[1] 1 0) -(%force))=0}
+#rear-working-contact(pin,peg,s,turn,u,k,force)={
+ rear-working-flank(%pin,%peg,%s,%turn,%u)
+ (rat-closed(0,roller-bearing-limit) ==: %force)
+ **((.affine pin-flank-forces(%pin,%s,%k)@[2] 1 0) -(%force))=0}
+#chain-capacity(k)={{%k 0}
+ {(.affine front-normal-total(%k) -1/22 roller-bearing-limit) 0}
+ {(.affine rear-normal-total(%k) -1/6 roller-bearing-limit) 0}}
+#working-chain-display={working-chain-route
+ {{front-normal-total(1) front-load-shares} {rear-normal-total(1) rear-load-shares}}
+ roller-bearing-limit 29}
+}
