@@ -1,7 +1,9 @@
-// Physics model: This model describes Earth processes.
-// Proteus: beta
-// Language: en
-
-// TODO: Weather, geology, etc.
+// Reusable geography descriptions; actual Earth identities are in History.pr.
 {
+    #region-kind = $
+    #geography-convention = $
+    #continent = #surface-region:{region-kind:'continent'}
+    #landmass = #surface-region:{region-kind:'landmass'}
+    #global-ocean = #surface-region:{region-kind:'global-ocean'}
+    #ocean-region = #surface-region:{region-kind:'ocean-region'}
 }

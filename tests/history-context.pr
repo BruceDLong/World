@@ -1,0 +1,7 @@
+// Independent vocabulary context for synthetic history acceptance cases.
+{
+    %INSERT file:///public/History/Time.pr
+    %INSERT file:///public/History/Foundation.pr
+    %INSERT file:///public/History/Places.pr
+    %INSERT file:///public/Nature/Space/Space.pr
+}

@@ -1,0 +1,74 @@
+// Historical coordinates use astronomical year numbering: year 0 is 1 BCE.
+// This numeric axis does not by itself align independent Proteus T-histories.
+// No civil day length, calendar reform, time zone, or seconds conversion is implied.
+{
+    #history-time = *_+_
+    #history-start = #history-time
+    #history-end = #history-time
+    #history-label = $
+    #history-aliases = {$| ...}
+
+    // One uncertain instant: both bounds are included. The width is uncertainty,
+    // not event duration. Ordinary identity intersects compatible date constraints.
+    #history-date(lo,hi) = ..(%lo %hi)
+    #history-about(center,radius) = ..((.affine %radius -1 %center) (.affine %radius 1 %center))
+    #history-instant = #{history-time, ...}
+
+    // An occupied interval uses [start,end): its ending boundary is excluded.
+    // Unknown endpoints are permitted and do not acquire an invented date.
+    #history-span(lo,hi) = {history-start:%lo, history-end:%hi}
+    #history-nonnegative(value) = (..(0 %value) == %value)
+    #history-duration(span) = (history-nonnegative((.affine %span.history-start -1 %span.history-end)))
+
+    // The reciprocal construction is the kernel's reading-bin construction.
+    // A positive width supplies a half-open rational domain, with no tick grid.
+    // Zero or negative widths reject membership; a zero-width span is empty.
+    #history-window(lo,hi) = **(/(**(1 /((.affine %lo -1 %hi))+0))+_ +((.affine %lo 1 0)))
+    #history-contains(span,at) = (history-window(%span.history-start,%span.history-end) == %at)
+
+    // Era-labelled year numbers are positive whole numbers. These conversions
+    // describe a numbered year, not a fraction of a civil calendar year.
+    #history-from-ce(year) = (.positive-multiple %year 1)
+    #history-from-ad = #history-from-ce
+    #history-from-bce(year) = (.affine (.positive-multiple %year 1) -1 1)
+    #history-from-bc = #history-from-bce
+    #history-to-ce(year) = (.positive-multiple %year 1)
+    #history-to-ad = #history-to-ce
+    #history-to-bce(year) = (.positive-multiple (.affine %year -1 1) 1)
+    #history-to-bc = #history-to-bce
+
+    // An age always names its reference epoch. The caller supplies compatible
+    // year units; this is not an implicit conversion from Julian-year seconds.
+    #history-years-before(epoch,age) = (.affine (history-nonnegative(%age)) -1 %epoch)
+
+    // Independently established order is a relationship between referents.
+    // It remains expressible when their numeric date estimates overlap.
+    // This record does not claim an automatic transitive or causal solver.
+    #history-earlier = {?}
+    #history-later = {?}
+    #history-before(earlier,later) = {history-earlier:{%earlier}, history-later:{%later}}
+
+    #history-period = #{history-label, history-aliases, history-span, ...}
+
+    #History-Origin = history-instant:{history-time:0}
+    #History-Year-Zero = history-period:{
+        history-label:'astronomical year 0',
+        history-aliases:{'1 BCE' '1 BC'},
+        history-span(0,1)
+    }
+    #History-1800s = history-period:{
+        history-label:'1800s',
+        history-aliases:{'eighteen hundreds'},
+        history-span(1800,1900)
+    }
+    #History-20th-Century = history-period:{
+        history-label:'20th century',
+        history-aliases:{'twentieth century'},
+        history-span(1901,2001)
+    }
+    #History-1980s = history-period:{
+        history-label:'1980s',
+        history-aliases:{"'80s" 'nineteen eighties'},
+        history-span(1980,1990)
+    }
+}

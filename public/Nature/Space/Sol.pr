@@ -1,28 +1,30 @@
-// Describes our solar system, 'sol'
+// Known identities in our solar system. Catalogs are not eternal populations.
 {
-    // This listSpec fixes the inventory to one star and eight planets throughout
-    // Sol's history. This is a deliberately simplified starting model.
-    #sol-system = solar-system:{T {
-        #Sun = star,
-        planets: {
-            #Mercury = planet
-            #Venus   = planet
-            #Earth   = planet
-            #Mars    = planet
-            #Jupiter = planet
-            #Saturn  = planet
-            #Uranus  = planet
-            #Neptune = planet
-         }
-        } |
-        // One Sol state, with a finer history for Earth over its span.
-        {
-            %Earth^T = {T
-                {thing:{orientation:{xRot:0, yRot:0, zRot:0}}}
-                {thing:{orientation:{xRot:0, yRot:0, zRot:1}}}
-                ...
-            }
-        }
-        ...
+    #Sun = star:{history-label:'Sun'}
+    #Mercury = planet:{history-label:'Mercury'}
+    #Venus = planet:{history-label:'Venus'}
+    #Earth = planet:{history-label:'Earth'}
+    #Mars = planet:{history-label:'Mars'}
+    #Jupiter = planet:{history-label:'Jupiter'}
+    #Saturn = planet:{history-label:'Saturn'}
+    #Uranus = planet:{history-label:'Uranus'}
+    #Neptune = planet:{history-label:'Neptune'}
+    #Moon = natural-satellite:{history-label:'Moon'}
+
+    #Sol-System = solar-system:{
+        history-label:'Solar System',
+        known-stars:{%Sun ...},
+        known-planets:{%Mercury %Venus %Earth %Mars %Jupiter %Saturn %Uranus %Neptune ...},
+        known-satellites:{%Moon ...}
+    }
+
+    // Fixed modern reference year; no orbit state, eternal span or solver.
+    #Earth-Orbits-Sun = history-relation:{
+        relation-kind:'orbits', relation-subject:{%Earth}, relation-object:{%Sun},
+        history-time:2026
+    }
+    #Moon-Orbits-Earth = history-relation:{
+        relation-kind:'orbits', relation-subject:{%Moon}, relation-object:{%Earth},
+        history-time:2026
     }
 }

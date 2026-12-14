@@ -1,0 +1,87 @@
+// Stage-1 Earth seed. Development references: docs/history-research-ledger.md.
+// Reference epochs and precision are data; publications/researchers are deferred.
+{
+    #age-reference = #history-time
+    #event-note = $
+    #Earth-Geographic-Frame = surface-frame:{
+        history-label:'Earth geographic coordinate frame', frame-body:{%Earth},
+        frame-convention:'Body-fixed latitude/longitude in degrees; Greenwich zero longitude; survey datum not yet specified'
+    }
+    #North-America = continent:{history-label:'North America', surface-body:{%Earth}}
+    #South-America = continent:{history-label:'South America', surface-body:{%Earth}}
+    #Europe = continent:{history-label:'Europe', surface-body:{%Earth}}
+    #Asia = continent:{history-label:'Asia', surface-body:{%Earth}}
+    #Africa = continent:{history-label:'Africa', surface-body:{%Earth}}
+    #Antarctica = continent:{history-label:'Antarctica', surface-body:{%Earth}}
+    #Australia = continent:{history-label:'Australia', surface-body:{%Earth}}
+    #Pacific-Ocean = ocean-region:{history-label:'Pacific Ocean', surface-body:{%Earth}}
+    #Atlantic-Ocean = ocean-region:{history-label:'Atlantic Ocean', surface-body:{%Earth}}
+    #Indian-Ocean = ocean-region:{history-label:'Indian Ocean', surface-body:{%Earth}}
+    #Arctic-Ocean = ocean-region:{history-label:'Arctic Ocean', surface-body:{%Earth}}
+    #Southern-Ocean = ocean-region:{history-label:'Southern Ocean', surface-body:{%Earth}}
+    #Earth-Global-Ocean = global-ocean:{
+        history-label:'Global ocean', surface-body:{%Earth},
+        region-members:{%Pacific-Ocean %Atlantic-Ocean %Indian-Ocean %Arctic-Ocean %Southern-Ocean ...}
+    }
+    #Pangaea = landmass:{history-label:'Pangaea', surface-body:{%Earth}}
+    #Earth-Modern-Geography = geographic-configuration:{
+        history-label:'Modern continents and ocean regions', history-time:2026,
+        geography-convention:'Seven-continent and five-ocean-region naming convention',
+        region-members:{%North-America %South-America %Europe %Asia %Africa %Antarctica %Australia %Earth-Global-Ocean ...}
+    }
+    // S1/S25. Dating uncertainty is not the duration of accretion.
+    #Earth-Formation-Change = history-change:{change-subject:{%Earth}, change-aspect:'formation', change-result:'A terrestrial planet assembled from Solar System material'}
+    #Earth-Formation = history-event:{
+        history-label:'Formation of Earth', participants:{%Earth ...}, age-reference:2000,
+        history-time:(history-date((history-years-before(2000,4590000000)),(history-years-before(2000,4490000000)))),
+        #Earth-Formation-Estimate=history-estimate:{estimate-center:(history-years-before(2000,4540000000)), estimate-resolution:10000000, estimate-note:'About 4.54 billion years old; working age envelope plus or minus 50 million years; not a duration'},
+        changes:{%Earth-Formation-Change}
+    }
+    // S4. Rounded estimate, without inventing a confidence interval.
+    #Moon-Formation-Change = history-change:{change-subject:{%Moon}, change-aspect:'formation', change-result:'Earth acquired its large natural satellite'}
+    #Moon-Formation = history-event:{
+        history-label:'Formation of the Moon', participants:{%Earth %Moon ...}, age-reference:2000, history-time:_,
+        #Moon-Formation-Estimate=history-estimate:{estimate-center:(history-years-before(2000,4500000000)), estimate-resolution:100000000, estimate-note:'About 4.5 billion years ago; exact time and admissible bounds remain unspecified'},
+        event-note:'Formation is associated with the giant-impact explanation; detailed event sequence is deferred',
+        changes:{%Moon-Formation-Change}
+    }
+    // S16. Approximate centers do not establish exact dates or hard bounds.
+    #Pangaea-Assembly-Change = history-change:{change-subject:{%Earth}, change-aspect:'continental arrangement', change-result:'Major continental blocks assembled into Pangaea'}
+    #Pangaea-Assembly = history-event:{
+        history-label:'Assembly of Pangaea', participants:{%Earth %Pangaea ...}, age-reference:2000, history-time:_,
+        #Pangaea-Assembly-Estimate=history-estimate:{estimate-center:(history-years-before(2000,300000000)), estimate-resolution:100000000, estimate-note:'Coarse estimate about 300 million years ago; boundaries remain unspecified'},
+        changes:{%Pangaea-Assembly-Change}
+    }
+    #Pangaea-Breakup-Change = history-change:{change-subject:{%Earth}, change-aspect:'continental arrangement', change-result:'Continental blocks separated and the Atlantic basin opened and widened'}
+    #Pangaea-Breakup = history-event:{
+        history-label:'Breakup of Pangaea', participants:{%Earth %Pangaea %Atlantic-Ocean ...}, age-reference:2000, history-time:_,
+        #Pangaea-Breakup-Estimate=history-estimate:{estimate-center:(history-years-before(2000,200000000)), estimate-resolution:100000000, estimate-note:'Coarse estimate about 200 million years ago; breakup was an extended process'},
+        changes:{%Pangaea-Breakup-Change}
+    }
+    #Pangaea-Order = history-before(%Pangaea-Assembly,%Pangaea-Breakup)
+    // S22. Before 2000 CE, independent of the date this file is loaded.
+    #Holocene-Beginning = history-event:{
+        history-label:'Beginning of the Holocene', participants:{%Earth ...}, age-reference:2000,
+        history-time:(history-about((history-years-before(2000,11700)),99)),
+        #Holocene-Beginning-Estimate=history-estimate:{estimate-center:(history-years-before(2000,11700)), estimate-resolution:1, estimate-note:'11700 years before 2000 CE; maximum layer-counting error 99 years'},
+        event-note:'A named stratigraphic boundary associated with warming after the last cold episode; the period name is not a cause'
+    }
+    #Holocene = history-period:{
+        history-label:'Holocene', history-aliases:{'Holocene Epoch'},
+        #Holocene-Span = history-span:{
+            history-start:(%Holocene-Beginning.history-time), history-end:_
+        }
+    }
+    // Qualitative astronomy; no manufactured orientation states.
+    #Earth-Rotation-Axis = history-entity:{history-label:'Earth rotation axis', entity-kind:'axis'}
+    #Earth-Day-Night = history-entity:{history-label:'Earth day and night cycle', entity-kind:'illumination-cycle'}
+    #Earth-Rotates = history-relation:{relation-kind:'rotates-about', relation-subject:{%Earth}, relation-object:{%Earth-Rotation-Axis}, history-time:2026}
+    #Earth-Illumination-Cycle = history-relation:{
+        relation-kind:'rotation-produces-illumination-cycle', relation-subject:{%Earth}, relation-object:{%Earth-Day-Night}, history-time:2026,
+        event-note:'Local day and night depend on surface position and sunlight; polar conditions need separate treatment'
+    }
+    #Earth-Spin-Trend = history-change:{
+        change-subject:{%Earth}, change-aspect:'rotation rate', change-result:'Long-term tidal interaction tends to slow Earth rotation and lengthen its day',
+        event-note:'A qualitative long-term trend, not a constant rate or a claim that the solar orbit simply slowed'
+    }
+}

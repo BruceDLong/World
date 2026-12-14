@@ -1,5 +1,0 @@
-// Actual named astronomy data, isolated from the symbolic World bootstrap.
-{
-    %INSERT file:///astronomy-types-context.pr
-    %INSERT file:///public/Nature/Space/Sol.pr
-}

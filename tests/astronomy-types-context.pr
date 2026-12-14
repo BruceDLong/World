@@ -1,9 +1,0 @@
-// Generic astronomy prerequisites, independent of individual-name registration.
-{
-    #rat = *_+_
-    #spelling = $
-    #pronunciation = $
-    #name = {spelling, pronunciation}
-    %INSERT file:///public/Informatics/Foundation.pr
-    %INSERT file:///public/Nature/Space/Space.pr
-}

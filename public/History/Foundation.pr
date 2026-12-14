@@ -1,0 +1,42 @@
+// Stage 1: identities, events and relationships. No source/author ontology yet.
+// Load Time.pr first. Catalog index is presentation order, never time order or causation.
+{
+    #entity-kind = $
+    #history-entity = #{history-label, entity-kind, ...}
+
+    #participant-role = $
+    #participant = {?}
+    #event-participant = #{participant-role, participant, ...}
+    #participants = {?| ...}
+    #changes = {history-change| ...}
+    // Collection fields are optional: incomplete participation must not prevent
+    // a stable event identity from being established.
+    #history-event = #{history-label, ...}
+
+    // An event may carry history-time (one uncertain instant), history-span
+    // (an occupied interval), or neither when its date is not known.
+    #change-subject = {?}
+    #change-aspect = $
+    #change-result = $
+    #history-change = #{change-subject, change-aspect, change-result, ...}
+
+    // Subject/object retain references to existing entities. A relation's time
+    // belongs to that relation; it does not make the relation true for all time.
+    #relation-kind = $
+    #relation-subject = {?}
+    #relation-object = {?}
+    #history-relation = #{relation-kind, relation-subject, relation-object, ...}
+
+    // These are open collections of known records, not complete populations.
+    #known-entities = {history-entity| ...}
+    #known-events = {history-event| ...}
+    #known-relations = {?| ...}
+    #known-places = {?| ...}
+
+    // A rounded estimate is evidence about one date. Its display precision is
+    // retained separately; it is not an exact boundary or an event duration.
+    #estimate-center = #history-time
+    #estimate-resolution = #history-time
+    #estimate-note = $
+    #history-estimate = #{estimate-center, estimate-resolution, estimate-note, ...}
+}

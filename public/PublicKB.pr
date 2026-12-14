@@ -1,22 +1,14 @@
-// World model: named individuals and their simultaneous populations.
-// # binds a reusable model or an individual reference; % names select individuals.
+// Stage-1 public knowledge context. Catalog indices are presentation order, not temporal succession.
 {
     %INSERT /Nature/Space/Sol.pr
-
-    galaxy:{T
-        {
-            solar-systems:{solar-system| %Sol-System ...}
-        }
-        ...
+    %INSERT /Nature/Earth/History.pr
+    #Milky-Way = galaxy:{history-label:'Milky Way', known-systems:{%Sol-System ...}}
+    #Andromeda = galaxy:{history-label:'Andromeda'}
+    #Universe = cosmos:{
+        history-label:'Universe', known-galaxies:{%Milky-Way %Andromeda ...},
+        known-events:{%Earth-Formation %Moon-Formation %Pangaea-Assembly %Pangaea-Breakup %Holocene-Beginning ...},
+        known-relations:{%Earth-Orbits-Sun %Moon-Orbits-Earth %Pangaea-Order %Earth-Rotates %Earth-Illumination-Cycle %Earth-Spin-Trend ...},
+        known-places:{%Earth-Modern-Geography %Earth-Geographic-Frame %Pangaea ...}
     }
-    #Milky-Way=%ctx.galaxy
-    galaxy:{T ...}
-    #Andromeda=%ctx.galaxy
-
-    // Many galaxies coexist. Each reference selects an already named galaxy
-    // with its own history; these are not successive states of one galaxy.
-    galaxies:{galaxy| %Milky-Way %Andromeda ...}
-
-    // Preserve the existing broad start constraint on the named individual.
-    %Milky-Way.asTList.begin = %W@[6600 : *100+{million-year| ...}].cut
+    %W = {%Universe}
 }

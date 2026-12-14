@@ -59,20 +59,11 @@
     // Core concept placeholders
     // -----------------------------
 
-    #place        = { ... }
-    #period       = {T ...}
     #spelling     = $
     #pronunciation = $
     #name         = { spelling, pronunciation }
 
-    #person = {T mind, body, motivations }
-
-    #human = {T
-        &person:{ human mind, human body, human motivations, human name },
-        affective-systems,
-        social-systems,
-        cognitive-systems
-    }
+    // Human/person and life classification belong to the next modeling stage.
 
     // -----------------------------
     // Time units / calendar concepts
@@ -298,13 +289,15 @@
 
     // End physical foundations (draft)
 
+%INSERT /History/Time.pr
+%INSERT /History/Foundation.pr
+%INSERT /History/Places.pr
 %INSERT /Languages/Languages.pr
 %INSERT /Nature/Nature.pr
-%INSERT /People/People.pr
 %INSERT /Self/Self.pr
 %INSERT /Things/Things.pr
 
-    // Now define a world as a T-list with more than 20000 million years.
-    #world = * **(20000 +_) +{T million-year | ... }
+    // Open knowledge context. Dates are year-zero coordinates, not T-supports.
+    #world = {...}
 
 }

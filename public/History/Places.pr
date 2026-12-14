@@ -1,0 +1,24 @@
+// A place's continuing identity, its location, and a dated extent are separate.
+{
+    #place = #history-entity:{entity-kind:'place'}
+    #surface-region = #history-entity:{entity-kind:'surface-region'}
+    #surface-frame = #history-entity:{entity-kind:'surface-frame'}
+    #frame-body = {?}
+    #frame-convention = $
+    #surface-body = {?}
+    #location-frame = {?}
+    #latitude = ..(-90 90)
+    #longitude = *_+_
+    #surface-position = #{surface-body, location-frame, latitude, longitude, ...}
+
+    // Coordinates use degrees in an explicitly supplied body-fixed frame.
+    // Use normalized-longitude for [-180,180); no surface mesh is required.
+    #valid-latitude(value) = (..(-90 90) == %value)
+    #normalized-longitude(value) = (.affine (.mod (.affine %value 1 180) 360) 1 -180)
+    // Construct surface-position directly with singleton body/frame references.
+    // See history-model.md; a parameterized compound constructor is not needed.
+    #located-place = #{history-label, surface-position, ...}
+    #region-members = {...}
+    // An incomplete region catalog does not prevent a dated configuration.
+    #geographic-configuration = #{history-label, history-time, ...}
+}

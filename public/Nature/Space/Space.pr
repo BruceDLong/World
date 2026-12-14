@@ -1,14 +1,15 @@
-// Each model describes a lifetime; its listSpec describes one S-state.
+// Persistent identities. Time-varying properties are dated facts or histories
+// about these identities, not a mandatory finite list of physical states.
 {
-    #star = #{T {thing, ...}| ...}
-    #planet = #{T {thing, ...}| ...}
-    #solar-system = #{T {
-        star,  // Only 1 start for now.
-        planets,
-        ...
-    }| ...}
-    #galaxy = #{T {
-        solar-systems,
-        ...
-    }| ...}
+    #star = #history-entity:{entity-kind:'star'}
+    #planet = #history-entity:{entity-kind:'planet'}
+    #natural-satellite = #history-entity:{entity-kind:'natural-satellite'}
+    #solar-system = #history-entity:{entity-kind:'solar-system'}
+    #galaxy = #history-entity:{entity-kind:'galaxy'}
+    #cosmos = #history-entity:{entity-kind:'universe'}
+    #known-stars = {...}
+    #known-planets = {...}
+    #known-satellites = {...}
+    #known-systems = {...}
+    #known-galaxies = {...}
 }

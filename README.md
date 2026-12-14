@@ -74,72 +74,60 @@ required before merging. See the Cookbook verification notes and
 [engine follow-up](docs/physical-modeling-engine-followup.md) for the historical
 failure reproductions, repairs verified on December 2, and remaining limits.
 
-## Astronomy histories and Sol System
+## History foundation and Earth
 
-`public/Nature/Space/Space.pr` defines each star, planet, solar system and
-galaxy as a T-history of S-states. A galaxy state contains a simultaneous
-population of solar systems; a solar-system state contains populations of
-stars and planets. Population members are not successive states. The general
-models leave population sizes open and permit multiple stars in a system.
+The current work is the first stage of [the history plan](docs/history-stages.md):
+a common temporal coordinate, persistent identities, independent events,
+relationships, and places. Life, including humans and persons, comes next;
+civilizations and academic/research attribution follow. The [research
+ledger](docs/history-research-ledger.md) retains scientific references as
+development notes, outside the runtime model.
 
-`public/Nature/Space/Sol.pr` supplies the named Sun and the eight planets:
-Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Its supplied
-Sol-System state has one star and eight planets. These counts constrain that
-state; formation chronology and later population changes are not modeled.
+| Source | Responsibility |
+| --- | --- |
+| `public/History/Time.pr` | Astronomical year zero, era conversion, uncertain dates, occupied spans, named periods |
+| `public/History/Foundation.pr` | Entity identities, participants, events, changes, dated relationships |
+| `public/History/Places.pr` | Surface places, coordinate frames, geographic configurations |
+| `public/Nature/Space/Space.pr` | Star, planet, satellite, system, galaxy, universe vocabulary |
+| `public/Nature/Space/Sol.pr` | Sun, eight named planets, Moon, modern orbital relationships |
+| `public/Nature/Earth/History.pr` | Initial physical-history records, modern continent/ocean organization |
+| `public/PublicKB.pr` | Universe root and catalogs referring to those same individuals |
 
-The unified namespace uses `#` for both reusable models and bindings to existing
-individuals. `#planet={T {thing, ...}|...}` defines a temporal model with an
-inline state listSpec; `#planet.listSpec` exposes that state template without
-maintaining a second `planet-state` definition. `planet` applies the model,
-while `#planet` reads the template itself.
+The year-zero coordinate is not the beginning of the Universe. A bounded
+`history-date` describes uncertainty about one instant; `history-span` describes
+an occupied interval. Named civil intervals are half-open: the 1800s are
+`[1800,1900)`, the twentieth century `[1901,2001)`, and the 1980s `[1980,1990)`.
+See [the temporal interface](docs/history-time.md).
 
-After introducing a body, `#Earth=%ctx.planet` binds its occurrence once.
-`%Earth` selects that same individual and does not instantiate another planet.
-A binding is immutable, although checked constraints may establish previously
-unknown facts about its referent. `^name` remains ordinary external relationship
-data and does not register a namespace name.
+Named entities persist across descriptions. Catalog membership does not claim
+that every member existed simultaneously or throughout the subject's lifetime.
+Catalog indices are presentation order, without temporal meaning; these
+collections are not a master T-list. Explicit `history-before`
+relationships record known order even when uncertain dates overlap. Numerical
+dates do not themselves supply engine T-support alignment.
 
-`public/PublicKB.pr` binds Milky-Way and Andromeda in the same way, then
-references `%Milky-Way` and `%Andromeda` in a simultaneous galaxy population.
-Its supplied Milky Way state references `%Sol-System`, whose state references
-`%Sun` and the eight named planets. The existing Milky Way beginning constraint
-in a World span is preserved. Single-token spellings `Milky-Way` and `Sol-System`
-remain explicit; there is no assumed mapping from spaces to hyphens.
+The old two Earth orientations were an arbitrary traversal probe. The user
+reports that it passed and was forgotten. Its values and dependent acceptance
+cases have been removed; they were not intended Earth facts.
 
-Earth has two explicit local states with orientations `(0,0,0)` and `(0,0,1)`
-in a chosen frame, followed by an open future. The angles use radians; no
-elapsed time, rotation rate, formation date, orbit or location is supplied.
-These are states of one Earth occurrence within the planet population.
-
-Run the authored-structure and real-parser checks with:
-
-```sh
-python3 tests/check_astronomy.py --proteus ../Proteus/LocalBuild/TestProteus
-```
-
-The structure checks cover history/population levels, the named inventory,
-Earth's two orientations, and twelve individual cursor bindings.
-They do not implement or certify Proteus normalization. Run the separate,
-intended runtime acceptance cases with:
+Run the actual parser and runtime checks with:
 
 ```sh
-python3 tests/check_astronomy.py --proteus ../Proteus/LocalBuild/TestProteus --normalize
+python3 tests/check_history.py --proteus ../Proteus/LocalBuild/TestProteus
 ```
 
-With the unified naming implementation, all four source-parser checks pass.
-The runtime file retains 14 cases: all five naming controls and the two finite
-history controls pass. The seven actual Earth/Sol reads still stop during
-context loading at `Open source correspondence needs span alignment`, before
-their queries run. The runner returns nonzero and preserves the intended
-results. General open-lifetime population correspondence and the symbolic World
-bootstrap remain engine prerequisites; successful naming checks do not certify
-astronomy execution.
+Use `--parse-only` for syntax checking alone. The former
+`tests/check_astronomy.py` entry point delegates to this runner. The runner
+requires both a successful process status and matching printed failure/test
+totals. Numeric checks demand complete readings; intentionally unknown and
+rejected cases have explicit expectations. Ordinary text assertions compare
+the engine's rendered text without a separate completeness check.
 
-An isolated Slipstream run with these fresh World sources still renders the
-existing two Rubix states and navigates forward/back to the same occurrence,
-with no cursor/display errors and normal shutdown. The existing open-source
-span-alignment diagnostic remains. This is consumer regression coverage, not
-astronomy execution certification.
+Current verification passes **9 source-parser cases and 74 history runtime
+cases** on Proteus `81910ac9`. Existing numeric regression checks retain two
+measurement failures also reproduced on the pre-change World tree; their
+expectations remain unchanged. [Implementation notes](docs/history-model.md)
+record the complete results, examples, and remaining boundaries.
 
 ## Discrete Rubix cube (level 1)
 
